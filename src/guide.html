@@ -1,0 +1,39 @@
+<style>
+#guide{background:#102e27;color:#f9edcc;padding:0;width:min(94vw,410px);border:1px solid #dfbf70;border-radius:21px;overflow:auto;max-height:94dvh;text-align:left;box-shadow:0 14px 65px #0009}
+#guide::backdrop{background:#03120fe0}
+#guide,#guide *{touch-action:pan-y}
+#guide .sky{padding:24px 16px 18px;text-align:center;background:linear-gradient(#08241b33,#102e27ed),var(--forest) center 28% / 165% auto}
+#guide .sky small{font-size:12px;letter-spacing:2px;color:#ffe1a1}
+#guide h2{font:700 26px serif;margin:10px 0;color:#ffda81;text-shadow:0 1px 6px #261408}
+#guide .inner{padding:0 20px 18px}
+#guide p{font:500 14px/1.55 system-ui;margin:5px 0 11px;word-break:keep-all}
+#guide b{color:#ffdb83}#guide .note{font-size:12px;color:#cadccf}
+#guide hr{border:none;border-top:1px solid #ecce7840;margin:14px 0}
+#guide input{font:700 16px system-ui;width:115px;padding:8px;border-radius:9px;background:#fff1ca;text-align:center;border:0;color:#132b22;user-select:text}
+#guide label{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+#guide button{width:100%;border-radius:13px;padding:12px;margin-top:6px}
+#enter{background:linear-gradient(#ffe8a6,#dfaa45);color:#392709}
+#guide #edit{font-size:13px;border:0;color:#e1cfa9;background:none;padding:7px}
+#partyStatus{position:fixed;top:114px;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap;font-size:11px;padding:7px 12px}
+#guide[hidden],#partyStatus[hidden],#partySetup[hidden]{display:none}
+@media(max-height:795px){#guide .sky{padding:12px 10px 6px}#guide p{margin:4px 0 7px;font-size:13px}#guide .inner{padding-bottom:8px}}
+#music{font-size:19px;min-width:38px;min-height:40px;padding:4px;flex-shrink:0}
+#menu,#score{flex-shrink:0}
+#guide .musicBar,#modal .musicBar{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:600 13px system-ui;color:inherit}
+#guide .musicBar button,#modal .musicBar button{margin:0;width:38px;height:36px;min-width:38px;padding:1px;color:#ffdd89;font-size:19px;border:1px solid #cca968;background:#103a31}
+#guide input[data-volume],#modal input[data-volume]{touch-action:none;width:0;min-width:48px;flex:1;height:30px;margin:0;padding:0;accent-color:#dcac4e}
+[data-level]{min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-height:770px){#guide .sky{padding:7px 10px 3px}#guide h2{margin:6px 0;font-size:23px}#guide hr{margin:8px 0}#guide .musicBar{margin-bottom:5px}#guide p{line-height:1.42}}
+</style>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="sky"><small>✦　제33회 한일 늘푸름제　✦</small><h2 id="guideTitle">북극성을 찾아서</h2>
+<p>숲을 비추던 북극성이 조각났어요.<br>학교 곳곳에 흩어진 빛을 다시 모아 주세요.</p></div>
+<div class="inner"><div class="musicBar"><button type="button" data-toggle>♫</button><span>배경음악</span><input aria-label="배경음악 음량" type="range" min="0" max="100" value="32" data-volume><span data-level>32%</span></div>
+<b>★　별빛 33개</b><p>별빛 25개와 일반 퀴즈 별빛 8개를 모아요. 위쪽 탐험 수첩을 누르면 진행 기록을 볼 수 있어요.</p>
+<b>💎　마법의 수정 8개</b><p>4·5층 파란 수정을 누르거나 가까이 가세요. 퀴즈를 풀고 도장 8개를 모으면 축제 탐험가 인증을 받아요.</p>
+<b>🌿　숲의 정령 루미</b><p>미니맵 아래 루미를 눌러 보물을 찾고 친구와 사진을 남겨요. 별빛 33개와 도장 8개를 모으면 북극성이 깨어나요.</p><b>✦　축제 기획단</b><p>수첩에서 세 현장의 운영 방식을 직접 선택해 보세요. 선택에 따라 나만의 기획 카드가 완성돼요.</p><b>🧭　학교 탐험법</b><p>방향키를 길게 눌러 걷고 화면을 끌어 둘러보세요. 지도에서 장소를 고르거나 계단으로 이동해요.</p>
+<div id="partySetup" hidden><hr><label for="partyCode">함께 탐험하기 <input id="partyCode" inputmode="numeric" maxlength="4" placeholder="숫자 4자리"></label>
+<p class="note">친구끼리 정한 같은 번호를 넣으면 같은 장소의 아바타가 보여요. 비우면 혼자 탐험해요. 별빛과 도장은 각자 모아요.</p>
+<p class="note">모임 번호와 게임 속 위치·모습만 공유해요. 같은 번호를 아는 사람도 참여할 수 있어요.</p></div>
+<button id="enter">숲으로 출발　→</button><button id="edit">캐릭터 다시 꾸미기</button></div></dialog>
+<button id="partyStatus" hidden></button>

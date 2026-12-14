@@ -1,0 +1,178 @@
+const starsQuiz=quiz.filter(q=>q.room<33).map(q=>q.room)
+const stamps=[...new Set(quiz.filter(q=>q.room>=33).map(q=>q.room))]
+const missions=new Set(stamps)
+const visited=new Set(),seals=new Set(),picks={}
+let original=star.geometry,gem=new T.OctahedronGeometry(.62),skippedRoom=-1
+let stampDate='',canWrite=true,saveTime='',pendingEnd=false,saveEnabled=false
+const key='hanil33-main-v1',book=$('journal'),task=$('task')
+const floors=[
+ [0],[1,41,2,3,4,5,6,7,8,9],[10,42,59,...lower,44,45,46,11],
+ [12,...juniors,54,...seniors,14,15,16,17],[18,...year2,72,73,74,19,20,21,22,23,24,25,26,27,28],
+ [29,30,31,32,...stamps.filter(id=>id<38)]]
+const locations=floors.flat()
+const floorOf=id=>floors.findIndex(v=>v.includes(id))
+const solved=id=>missions.has(id)?seals.has(id):got.has(id)
+const person=()=>'탐험가'+($('nick').value?' '+$('nick').value:'')
+function today(){
+ return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric'}).format(new Date())
+}
+function save(){
+ if(!saveEnabled||!entered)return
+ try{
+  const data={scriptPath,collection,answered:[...answered],loot,costume,endingSeen,stars:[...got],seals:[...seals],visited:[...visited],picks,stampDate,room:idx,
+   choice,nick:$('nick').value,at:Date.now(),stairFrom,gaonOrigin}
+  localStorage.setItem(key,JSON.stringify(data));canWrite=true
+  saveTime=new Date(data.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})
+ }catch{canWrite=false}
+}
+function arrived(i){
+ if(!saveEnabled)return
+ visited.add(i);save()
+}
+function initSave(){
+ let d
+ try{
+  localStorage.setItem(key+'-test','1');localStorage.removeItem(key+'-test')
+  d=JSON.parse(localStorage.getItem(key)||'null')
+ }catch{canWrite=false;$('play').textContent='게임 안내 · 자동 저장 불가';return}
+ if(!d||!locations.includes(d.room)||!Array.isArray(d.stars)||!Array.isArray(d.seals)||!Array.isArray(d.visited))return
+ const restore=()=>{
+  restoreScript(d)
+  for(let k of d.stars)if(Number.isInteger(k)&&k>=0&&k<33)got.add(k)
+  for(let k of d.seals)if(missions.has(k))seals.add(k)
+  for(let k of d.visited)if(locations.includes(k))visited.add(k)
+  for(const k of Array.isArray(d.answered)?d.answered:[])if(Number.isInteger(k)&&k>=8&&k<quiz.length)answered.add(k)
+  for(const m of quiz)if(quiz[d.picks?.[m.room]]?.room===m.room)picks[m.room]=d.picks[m.room]
+  stampDate=typeof d.stampDate==='string'?d.stampDate.slice(0,30):''
+  stairFrom=d.stairFrom===5?5:1;gaonOrigin=d.gaonOrigin===12?12:14
+  choice.forEach((_,j)=>{const v=d.choice?.[j];if(Number.isInteger(v)&&v>=0&&v<sets[j].length-1)choice[j]=v})
+  $('nick').value=/^\d{5}$/.test(d.nick)?d.nick:''
+  document.querySelector('header small').textContent=person()
+  loot=(d.loot|0)&7;endingSeen=d.endingSeen===true
+  paint();wear([1,2,3].includes(d.costume)&&loot&(1<<(d.costume-1))?d.costume:0);$('resumeBox').close();playMusic()
+  entered=true;lobby.hidden=true;fit();saveEnabled=true
+  preview.dispose();preview.domElement.remove()
+  build(d.room);$('radar').hidden=false
+ }
+ $('lastSave').textContent=names[d.room]+' · 별빛 '+d.stars.length+'/33 · 도장 '+d.seals.length+'/8'
+ $('resume').onclick=restore
+ $('resumeBox').oncancel=e=>e.preventDefault()
+ $('resumeBox').showModal()
+}
+function resetPrompt(){clear();$('eraseBox').showModal()}
+$('newStart').onclick=resetPrompt
+$('restart').onclick=resetPrompt
+$('cancelErase').onclick=()=>$('eraseBox').close()
+$('eraseNow').onclick=()=>{
+ saveEnabled=false
+ try{localStorage.removeItem(key)}catch{}
+ stopParty();location.reload()
+}
+addEventListener('pagehide',save)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()})
+function button(label,fn){
+ let el=document.createElement('button');el.textContent=label;el.onclick=fn;return el
+}
+function travel(id){
+ if(book.open)book.close()
+ if($('modal').open)$('modal').close()
+ clear();build(id)
+}
+function openBook(){
+ clear()
+ $('productionBtn').textContent=storyLabel()
+ $('drillBtn').textContent='수정 퀴즈 추가 도전　'+answered.size+' / 24'
+ $('traveller').textContent=person()+'　/　'+names[idx]
+ const stats=[['별빛',got.size,33],['수정 도장',seals.size,8],['일반 퀴즈',starsQuiz.filter(solved).length,8],['방문 장소',visited.size,locations.length]]
+ $('stats').innerHTML=stats.map(([label,val,max])=>'<div>'+label+'<b>'+val+' / '+max+'</b><progress value="'+val+'" max="'+max+'"></progress></div>').join('')
+ $('saveInfo').textContent=canWrite?'✓ 이 브라우저에 저장됨 · '+saveTime:'저장할 수 없어요. 이 창을 닫으면 기록이 사라져요.'
+ for(const [id,list] of [['stamps',stamps],['regularList',starsQuiz]]){
+  const dest=$(id);dest.replaceChildren()
+  for(const k of list){
+   const el=button((solved(k)?'✓ ':id==='stamps'?'◇ ':'☆ ')+(names[k].startsWith(floorOf(k)+'층')?names[k]:floorOf(k)+'층 '+names[k]),()=>travel(k))
+   if(solved(k))el.classList.add('earned')
+   dest.append(el)
+  }
+ }
+ let next=[...Array(33).keys(),...stamps].find(k=>!solved(k))
+ $('nextQuest').textContent=next===undefined?'모든 임무 완료 · 인증서 보기':'다음 목표　'+names[next]+' →'
+ $('nextQuest').onclick=()=>{book.close();if(next===undefined)certificate();else travel(next)}
+ $('getCert').hidden=seals.size!==8;$('seeStars').hidden=got.size!==33
+ $('forestEnd').hidden=!complete();book.showModal();book.scrollTop=0
+}
+$('forestEnd').onclick=()=>{book.close();finale()}
+$('score').onclick=openBook
+$('dismissBook').onclick=()=>book.close()
+$('getCert').onclick=()=>{book.close();certificate()}
+$('seeStars').onclick=()=>{book.close();finish()}
+$('allPlaces').onclick=()=>{book.close();menu()}
+$('radar').onclick=()=>menu()
+$('bookLink').onclick=()=>{$('modal').close();openBook()}
+function menu(){
+ clear()
+ const list=$('list');list.replaceChildren()
+ $('title').textContent='모험 지도'
+ $('location').textContent=(idx?floorOf(idx)+'층 · ':'')+names[idx]+'　'+visited.size+'/'+locations.length+'곳 방문'
+ drawMap($('largeMap'))
+ for(const [n,rooms] of floors.entries()){
+  const title=document.createElement('h4')
+  title.textContent=(n?n+'층':'야외')+'　'+rooms.filter(k=>visited.has(k)).length+'/'+rooms.length
+  list.append(title)
+  for(const k of rooms){
+   const el=button((k===idx?'● ':visited.has(k)?'✓ ':'○ ')+names[k]+(k<33?(got.has(k)?' ★':starsQuiz.includes(k)?' ？':' ☆'):missions.has(k)?(seals.has(k)?' ◆':' ◇'):''),()=>travel(k))
+   if(visited.has(k))el.classList.add('seen')
+   if(idx===k)el.classList.add('current')
+   list.append(el)
+  }
+ }
+ $('quick').textContent=seals.size===8?'인증서 보기':'다음 파란 수정　'+seals.size+' / 8 →'
+ modal.showModal();modal.scrollTop=0
+}
+$('quick').onclick=()=>{const n=stamps.find(k=>!seals.has(k));modal.close();if(n)travel(n);else certificate()}
+$('menu').onclick=()=>menu();$('close').onclick=()=>modal.close()
+let lastMap=0
+function drawMap(canvas){
+ const g=canvas.getContext('2d'),W=canvas.width,H=canvas.height,small=W<300
+ const right=w,far=idx?8.7:15
+ const X=x=>15+(W-30)*(x+right)/(right*2),Z=z=>15+(H-30)*(z+9)/(far+9)
+ g.fillStyle='#08251f';g.fillRect(0,0,W,H)
+ g.fillStyle='#225349';g.fillRect(12,12,W-24,H-24)
+ g.fillStyle='#17352f';for(let [x,z,l,m] of walls)g.fillRect(X(x-l),Z(z-m),X(x+l)-X(x-l),Z(z+m)-Z(z-m))
+ function mark(x,z,text,color,sz=small?(w>25?13:22):24){
+  g.font='bold '+sz+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;g.fillText(text,X(x),Z(z))
+ }
+ const front=doors[idx]||([54,59].includes(idx)?hallRooms(idx).map((id,k)=>[(k-1.5)*5,id]):[])
+ for(let [x,n] of front)mark(x,-4.5,visited.has(n)?'▪':'□','#a1ebcf')
+ for(let [x] of rear[idx]||[])mark(x,7,'□','#ffc66b')
+ for(let [x,,sign] of flights[idx]||[])mark(x,-7.4,sign>0?'↑':'↓','#ffffff')
+ if([1,5].includes(idx))mark(0,-7,'↑','#fff')
+ if(idx===0)mark(0,-7.4,'□','#b8efd5');
+ if(idx===1)for(let s of [-1,1])mark(s*5.1,2,'□','#b8efd5')
+ if(idx===5)for(let z of labDoors)mark(2.1,z,'□','#b8efd5')
+ if(idx&&!doors[idx]&&![1,5,3,6,7,8,13,54,59,73,74].includes(idx)&&!year2.includes(idx)&&!seniors.includes(idx)&&!lower.includes(idx)&&!juniors.includes(idx))mark(0,-7.4,'□','#b8efd5')
+ if(idx&&!doors[idx])mark(0,7,'□','#ffc66b')
+ if(star.visible)mark(star.position.x,star.position.z,missions.has(idx)?'◆':'★',missions.has(idx)?'#66dcff':'#ffe173',small?29:32)
+ g.save();g.translate(X(p.x),Z(p.z));g.rotate(-yaw)
+ g.fillStyle='#ff8d71';g.strokeStyle='#fff4d6';g.lineWidth=2;g.beginPath();g.moveTo(0,-13);g.lineTo(9,10);g.lineTo(0,6);g.lineTo(-9,10);g.closePath();g.fill();g.stroke();g.restore()
+}
+
+$('drillBtn').onclick=()=>{book.close();drillList()}
+function drillList(){
+ const grid=$('drills');grid.replaceChildren()
+ $('drillCount').textContent='새 문제 '+answered.size+' / 24  ·  추가 도전은 도장에 영향을 주지 않아요.'
+ for(const id of stamps){
+  const title=document.createElement('h3');title.textContent=names[id];grid.append(title)
+  if(!seals.has(id)){
+   grid.append(button('수정 도장부터 받기 →',()=>{$('study').close();travel(id)}));continue
+  }
+  const row=document.createElement('div')
+  quiz.map((q,i)=>q.room===id?i:-1).filter(k=>k>=0).forEach((k,i)=>{
+   const el=button((answered.has(k)?'✓ ':'')+'문제 '+(i+1),()=>{$('study').close();ask(k)})
+   if(answered.has(k))el.className='done'
+   row.append(el)
+  })
+  grid.append(row)
+ }
+ $('study').showModal()
+}
+$('endStudy').onclick=()=>{$('study').close();openBook()}

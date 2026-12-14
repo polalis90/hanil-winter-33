@@ -1,0 +1,58 @@
+<style>
+#score{font:700 11px/1.55 system-ui;white-space:pre;text-align:left;padding:5px 10px;color:#ffdb8e}
+#score::before{content:"탐험 수첩";display:block;color:#b3e6cc;font-size:10px}
+#room{font-size:12px}header #music{min-width:34px}#menu{white-space:nowrap}
+#radar{position:absolute;left:10px;top:115px;z-index:2;background:#0c2826df;padding:4px;display:block;border:1px solid #c9ad65;border-radius:14px;color:#f9dc9a;font-size:10px;line-height:1.4}
+#radar canvas{display:block;width:90px;height:66px}#radar[hidden]{display:none}
+#partyStatus{top:116px;left:auto;right:9px;transform:none;max-width:65vw;white-space:normal}
+#journal,#resumeBox,#eraseBox,#modal{width:min(94vw,430px);max-height:91dvh;padding:18px;background:linear-gradient(160deg,#173d30,#0a2421);border:3px double #c9ac6c;color:#ffeac3;border-radius:19px;overflow:auto;word-break:keep-all}
+#journal::backdrop,#resumeBox::backdrop,#eraseBox::backdrop{background:#001712cb}
+#journal h2,#modal h2,#resumeBox h2,#eraseBox h2{font:700 23px serif;color:#ffe3a2;margin:8px 0 16px}
+#journal h3{font-size:14px;margin:18px 0 6px}#journal p,#modal p,#resumeBox p,#eraseBox p{color:#c4dbc6;margin:9px 0;font-size:13px}
+#journal button,#resumeBox button,#eraseBox button,#modal button{margin:0;padding:11px 10px;line-height:1.35;border-radius:11px}
+#journal button.hot,#resumeBox .hot,#modal #quick,#task button.hot{background:linear-gradient(#ffeeb4,#e3b469);color:#372811}
+#journal .action,#resumeBox button,#eraseBox button,#modal #help,#modal #quick{width:100%;margin:4px 0}
+#journal [hidden],#task [hidden],#resumeBox [hidden]{display:none}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#stats div{background:#09231edb;border:1px solid #e4bb6d55;padding:9px;border-radius:11px;font-size:12px}
+#stats b{display:block;font:700 20px serif;color:#ffdf8e;margin:5px 0}#stats progress{display:block;width:100%;height:6px;accent-color:#dfb55f}
+#stamps,#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#stamps button,#list button{font-size:12px;background:#14382e;text-align:left;word-break:keep-all;border:1px solid #b7c0a352;color:#dbdfcd}
+#stamps .earned,#list button.seen{color:#ffda8c;border-color:#d6ae5f;background:#414124}
+#list button.current{outline:2px solid #98dfc3}#list h4{grid-column:1/-1;color:#ffdda0}
+#journal #saveInfo,#modal #mapKey{font-size:11px;color:#a9d6c3}
+#modal #restart,#eraseBox #eraseNow{background:#753832;margin-top:13px}
+#modal #close,#dismissBook{float:right;position:sticky;top:0;z-index:2}
+#task #tip{background:transparent;color:#ffdd91;border:1px dashed #bb9e68}#task button:disabled{opacity:.48;text-decoration:line-through}
+#task #typeLabel{font-size:12px;color:#9dddc3;margin-bottom:10px}
+#task #certImg{width:100%;max-height:49dvh;object-fit:contain;user-select:auto;touch-action:auto}
+#task #response{font-size:14px}#task #answers button{white-space:normal}
+#largeMap{width:100%;height:auto;display:block;border-radius:12px;background:#081d1a}
+#modal .musicBar{clear:both}
+@media(max-height:520px){#radar{top:65px}#radar canvas{width:66px;height:44px}#hint{max-width:62vw}#partyStatus{top:65px;max-width:20vw}#journal,#modal{max-height:94dvh}}
+#task #tip[hidden]{display:none}#answers a{display:block;background:#f2d195;color:#352513;padding:12px;border-radius:12px;font-weight:bold;text-decoration:none}
+#regularList{display:grid;grid-template-columns:1fr 1fr;gap:6px}#regularList button{font-size:12px}#regularList .earned{color:#ffde81}
+#regularList button{background:#163e34;text-align:left;border:1px solid #b7c0a352;color:#dbdfcd}#regularList button.earned{color:#ffda8c;background:#414124}
+#task.complete #typeLabel{font-size:17px;color:#ffdd86}
+@media(prefers-reduced-motion:no-preference){
+#task.complete #certImg{animation:reveal 1.4s ease-out both}
+@keyframes reveal{0%{opacity:.15;transform:scale(.8);filter:brightness(2)}60%{filter:drop-shadow(0 0 15px #ffe295)}100%{opacity:1;transform:scale(1);filter:drop-shadow(0 0 5px #ffd56366)}}
+}
+@media(max-width:400px){header #score{padding:5px 6px}header section:first-child{padding:6px}header small{letter-spacing:0;font-size:9px}#room{font-size:11px}}
+@media(max-height:520px) and (orientation:landscape){#hint{top:62px;max-width:54vw}#radar{top:68px}#partyStatus{top:65px}}
+</style>
+<button id="radar" hidden aria-label="미니맵 크게 보기"><canvas id="mini" width="270" height="198"></canvas>미니맵 ＋</button>
+<dialog id="resumeBox"><small>제33회 한일 늘푸름제</small><h2>다시 만난 탐험가</h2><p id="lastSave"></p><p>이 기기의 브라우저에 저장된 기록이에요.</p><button id="resume" class="hot">이어서 탐험하기</button><button id="newStart">새로 시작하기</button></dialog>
+<dialog id="eraseBox"><h2>처음부터 시작할까요?</h2><p>이 브라우저에 저장된 캐릭터, 별빛, 도장과 방문 기록이 지워져요. 인증서를 남기려면 먼저 이미지로 저장하세요.</p><button id="cancelErase">취소하고 돌아가기</button><button id="eraseNow">기록을 지우고 새로 시작</button></dialog>
+<dialog id="journal"><button id="dismissBook">닫기</button><small id="traveller"></small><h2>탐험 수첩</h2><div id="stats"></div>
+<p id="saveInfo"></p><button id="nextQuest" class="action hot"></button>
+<button id="forestEnd" class="action hot" hidden>북극성 엔딩 보기</button><button id="productionBtn" class="action hot"></button><button id="drillBtn" class="action"></button><h3>수정 도장 · 4층과 5층</h3><div id="stamps"></div>
+<button id="getCert" class="action hot">인증서 보기 · PNG 저장</button><button id="seeStars" class="action">별빛 기념 카드 다시 보기</button>
+<h3>일반 퀴즈 · 지혜의 별빛</h3><div id="regularList"></div>
+<button class="action" id="allPlaces">층별 지도와 방문 기록 보기</button></dialog>
+
+<style>
+#study{background:#0b3029;color:#ffedc6;border:2px solid #dcbd75;word-break:keep-all}#study h3{font-size:14px;margin:15px 0 5px}#drills div{display:flex;gap:6px}#study button{font-size:13px;padding:11px;margin:0}#drills div button{flex:1}#study .done{background:#deb76a;color:#372413}#endStudy{float:right;position:sticky;top:0}#drillCount{font-size:13px;color:#aadec5}
+#task #question{font:700 17px/1.5 system-ui;word-break:keep-all}#task #answers button{font-size:14px;word-break:keep-all;line-height:1.4}#task #tip{padding:8px}#task #response{word-break:keep-all;color:#bef2d1}
+</style>
+<dialog id="study"><button id="endStudy">수첩으로</button><h2>수정 퀴즈</h2><p id="drillCount"></p><div id="drills"></div></dialog>

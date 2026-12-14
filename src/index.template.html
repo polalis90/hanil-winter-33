@@ -1,0 +1,57 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>한일여고 • 늘푸름제 • 33번째 숲의 북극성</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#adddf9;color:white;font: bold 15px system-ui;overflow:hidden}canvas{display:block}header,footer,#hint{position:fixed;display:flex;gap:8px;align-items:center}header{top:14px;left:12px;right:12px}button,section,#hint{border:1px solid #ffffff45;border-radius:18px;background:#122646ee;color:white;padding:11px 14px;font:inherit;box-shadow:0 4px 14px #10295223}button{cursor:pointer}button:active{background:#325ca3}small{display:block;font-size:10px;letter-spacing:1px;color:#7be7dd;margin-bottom:3px}#score{margin-left:auto;color:#ffdc61;white-space:nowrap}footer{right:16px;bottom:24px;flex-direction:column}#jump{border-radius:50%;background:#164fcf;width:68px;height:68px}#pad{position:fixed;bottom:24px;left:18px;width:116px;height:116px;border-radius:50%;background:#15274c66;border:2px solid white}i{position:absolute;inset:32px;border-radius:50%;background:white;box-shadow:0 3px 8px #18244455}#hint{top:90px;left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap;padding:8px 15px;background:#142443cc}dialog{border:none;border-radius:25px;color:#122646;width:min(390px,94vw);padding:20px;touch-action:pan-y;max-height:88dvh}dialog *{touch-action:pan-y}dialog::backdrop{background:#10163888}dialog button{margin:3px;padding:10px;font-size:13px}p{font-size:13px;line-height:1.7}h2{margin:4px}#close{float:right}@media(max-height:500px){#hint{top:12px}header{top:6px}#pad{bottom:8px}footer{bottom:8px}}
+</style>
+<header><section><small>김해한일여고　/　늘푸름제</small><span id=room></span></section><button id=score aria-label="탐험 수첩"></button><button id=music data-toggle>♫</button><button id=menu>지도</button></header>
+<div id=hint>왼쪽 방향키을 위로 밀어 별을 모으세요</div><div id=pad><i id=stick></i></div><footer><button id=exitRoom>나가기</button><button id=reset>정면</button><button id=jump>점프</button></footer>
+<dialog id=task><div id=typeLabel></div><h2 id=question></h2><p id=response></p><button id=tip hidden>힌트 보기</button><div id=answers></div><button id=back>닫기</button></dialog><dialog id=modal><button id=close>닫기</button><h2 id=title>모험 지도</h2><p id="location"></p><canvas id="largeMap" width="660" height="260"></canvas><p>▲ 내 위치　□ 출입구　↑↓ 계단　★ 별빛　◆ 수정</p><button id="bookLink">탐험 수첩</button><div class="musicBar"><button type="button" data-toggle>♫</button><span>배경음악</span><input aria-label="배경음악 음량" type="range" min="0" max="100" value="32" data-volume><span data-level>32%</span></div><button id=help>게임 안내 · 모임 설정</button><button id=quick>✧ 도장 여행 시작</button><p>장소를 눌러 이동해요. ✓ 방문　？ 일반 퀴즈<br>☆ ◇ 미수집　★ ◆ 획득</p><div id=list></div><p>사진을 바탕으로 재구성한 게임용 동선입니다.</p><button id=restart>처음부터 다시</button></dialog>
+<style>
+header section,button,#hint,#jump{background:#082e29ed;color:#ffedbd;border:1px solid #d3ad62}#pad{background:#0e403ab0;border-color:#ffe6ab}#stick{background:#ffedbd}html,body{touch-action:auto}dialog{background:#ffedc7;color:#342414;border:4px double #ae7631}#cover{position:fixed;inset:0;z-index:9;background:radial-gradient(#195444,#021a15);display:flex;align-items:center;justify-content:center;gap:3vw;padding:12px;color:#ffe5aa;text-align:center;font-family:serif}#cover[hidden]{display:none}#art{height:min(92dvh,68vw);aspect-ratio:510/1087;background:url(@@POSTER@@) right center/300% 100%;box-shadow:0 0 45px #0008;border:1px solid #c09753}#story{padding:22px 15px;border:4px double #c7a568;max-width:390px}#story button{background:linear-gradient(110deg,#ffd982,#ffecc0);color:#113d32;padding:13px 30px}#story p{font:15px/1.75 system-ui}h1{font-size:clamp(26px,4vw,43px);margin:12px 0}#story small{color:#ffd67a;font-size:13px}#story.win{box-shadow:0 0 90px #ffcd57a1;background:#154d32}#story.win h1{color:#ffdc6a;text-shadow:0 0 22px #ffac00}
+@media(orientation:portrait){#cover{flex-direction:column;gap:8px}#art{height:49dvh}#story{padding:11px 13px}#story p{font-size:13px;margin:9px 0}}
+@media(max-height:500px){#story{padding:8px}#story p{font-size:12px;margin:6px}#hint{top:73px}}
+</style>
+<div id=cover><div id=art></div><div id=story><small>✦ 제33회 한일 늘푸름제 ✦</small><h1 id=headline>33번째 숲의 북극성</h1><p id=plot>북쪽의 별이 사라진 밤, 숲에 길이 열렸어요.<br>한일여고 곳곳에 흩어진 별빛 33개를 모아<br>늘푸른 숲을 다시 밝혀 주세요.</p><div id=card role=img aria-label="미션 완료. 33번째 숲에서 북쪽의 별을 찾아낸 탐험가여, 길을 잃지 않는 법은 이미 네 안에 있다. 이 별처럼 오늘의 너를 기록하라." hidden></div><button id=go>모험 시작　→</button></div></div>
+<style>
+html{color-scheme:only light;-webkit-text-size-adjust:100%}body{position:absolute;transform:translateZ(0);overflow:hidden}body>canvas{position:absolute;inset:0;z-index:-1}
+#lobby{position:absolute;inset:0;z-index:12;background:radial-gradient(ellipse at 50% 30%,#418276,#0a3537 55%,#041e27);display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:auto;touch-action:pan-y}
+#lobby[hidden]{display:none}#lobby *{touch-action:pan-y}#portrait{text-align:center;width:min(95%,390px);position:relative;padding-top:10px;color:#ffe4a4}#portrait h1{font:bold 29px serif;margin:3px 0}#model{height:clamp(128px,calc(var(--vh) - 470px),300px);margin:auto;aspect-ratio:1}#model canvas{width:100%;height:100%}
+#portrait button{position:absolute;bottom:20%;font-size:20px;padding:6px 13px}#ccw{left:6%}#cw{right:6%}
+#form{background:#062829ef;width:min(94%,390px);border:1px solid #d8b87c;border-radius:22px;padding:13px;color:#ffebbd;font-size:14px;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:5px;height:42px}.row span{width:61px;font-size:13px}.row button{flex:1;min-width:0;border-radius:10px;height:32px;padding:0;color:white;border-color:#ffffff56}.row button[aria-pressed=true]{outline:2px solid #ffdb78;outline-offset:1px}.row input{min-width:0;flex:1;padding:7px;border:0;border-radius:9px;font-size:16px;user-select:text}#play{background:linear-gradient(#ffecab,#ffbd48);color:#24332a;width:100%;font-size:18px;margin-top:7px;border-radius:13px}
+#arrows{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:12px;display:grid;grid-template-columns:repeat(3,clamp(43px,13vw,56px));gap:4px}#arrows button{height:clamp(44px,13vw,56px);padding:0;font: bold 25px system-ui;background:#073337ed;border:2px solid #ffdf97;border-radius:15px}#arrows button:active{background:#b27726}#arrows button:first-child{grid-column:2}#arrows button:nth-child(2){grid-column:1}#pad{display:none}header{gap:4px;left:7px;right:7px;top:8px}header>*{padding:8px;font-size:13px}header section:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hint{top:70px;font-size:12px;max-width:98%;white-space:normal;text-align:center;width:max-content}footer{bottom:max(16px,env(safe-area-inset-bottom));right:12px;gap:5px}footer button,#jump{height:47px;width:62px;font-size:15px;padding:0;border-radius:16px}#art{display:none}#cover{padding:8px}#lobby.short{justify-content:flex-start}#lobby.wide{flex-direction:row}#lobby.wide #portrait{width:40%}#lobby.wide #form{width:56%;margin:auto 2%}#lobby.wide #model{height:clamp(116px,calc(var(--vh) - 100px),260px)}#lobby.wide .row{height:36px}
+#exitRoom{font-size:13px;background:#784624}footer{z-index:2}#hint{font-size:clamp(10px,3.3vw,13px)}@media(max-height:420px){footer button,#jump{height:38px}}</style>
+<style>
+#lobby,#cover{background:radial-gradient(ellipse at top,#314525,#081d16 70%);color:#ffdfa1}
+#portrait{width:min(100%,490px);isolation:isolate;padding:14px 0 0;overflow:hidden}
+#portrait:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#06130ce8,#10211465 35%,#07150b22 72%,#122414),var(--forest) center 28% / auto 450% no-repeat}
+#portrait small{color:#ffe8a2;letter-spacing:2px;font-size:12px}
+#portrait h1{font:bold clamp(26px,7vw,36px) serif;letter-spacing:-1px;color:#ffe39b;text-shadow:0 2px 3px #321800,0 0 15px #fbb942;margin:7px 0 3px}
+#portrait button,#arrows button,header>*,footer button,#hint,#jump{background:linear-gradient(#223b29ed,#0a2017fa);border:1px solid #dcb864;color:#ffdf94}
+#form{background:linear-gradient(130deg,#223821,#0c2219);border:3px double #c9a354;border-radius:14px;box-shadow:0 7px 28px #0007;z-index:1}
+#play{background:linear-gradient(#ffe6a3,#d9a048);color:#392609}
+#nick,dialog{background:#ffedc7;color:#3d2913}
+#cover{flex-direction:column;gap:10px;overflow:auto}
+#cover #story.win{width:min(94%,52vh,430px);max-width:none;padding:0;border:0;box-shadow:0 0 45px #ffb82c44;background:transparent;position:relative}
+#story.win #headline,#story.win #plot,#story.win small{display:none}
+#card{display:block;aspect-ratio:1035/1380;width:100%;background:var(--forest) top center/100% auto no-repeat;border-radius:12px;box-shadow:inset 0 0 0 2px #c1913e}
+#story.win button{margin-top:9px}
+#card[hidden]{display:none}
+@media(orientation:landscape){#cover #story.win{width:min(53vh,46vw)}#cover #story.win button{padding:8px;font-size:13px}}
+</style>
+<style>
+#task{max-height:88dvh;width:min(90vw,380px);overflow:auto;padding:20px;border-radius:18px;text-align:center;background:linear-gradient(145deg,#143d34,#08241e);color:#fff1c7;border:4px double #d3aa5a}
+#task::backdrop{background:#051a16bb}#task h2{font:700 20px/1.45 serif;color:#ffe09a}#response{white-space:pre-line;line-height:1.55;font-size:14px}
+#task button{display:block;width:100%;margin:9px 0;padding:12px;background:#ffe5ad;color:#382609}
+#task #back{background:transparent;color:#ffedbd}#task,#task *{touch-action:pan-y}
+</style>@@GUIDE@@@@JOURNAL@@@@GLADE@@
+<div id=lobby><div id=portrait><small>✦　제33회 한일 늘푸름제　✦</small><h1>33번째 숲의 북극성</h1><div id=model></div><button id=ccw>↶</button><button id=cw>↷</button></div>
+<div id=form>탐험가 꾸미기　·　별빛 33개를 찾으세요<div class=row><span>닉네임</span><input id=nick maxlength=5 inputmode=numeric placeholder="숫자 5자리 (선택)" autocomplete=off></div><div id=styles></div><button id=play>다음 · 게임 안내　▶</button></div></div>
+<div id=arrows><button>↑</button><button>←</button><button>↓</button><button>→</button></div>
+<script>
+window.addEventListener('error',e=>{
+ if(/WebGL context|THREE is not defined/i.test(e.message)){
+ const box=document.getElementById('lobby')
+ box.innerHTML='<div style="max-width:340px;padding:28px;line-height:1.7"><h2>숲을 여는 데 문제가 생겼어요</h2><p>이 화면에서는 3D 그래픽을 시작할 수 없어요. 다른 앱을 닫고 브라우저에서 다시 열어 주세요.</p><button onclick="location.reload()">다시 열기</button></div>'
+ }
+})
+@@THREE@@@@GAME@@</script></html>

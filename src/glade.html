@@ -1,0 +1,31 @@
+<style>
+#leafBtn{position:fixed;top:208px;left:10px;z-index:3;display:flex;gap:5px;align-items:center;padding:6px 10px 6px 5px;border-radius:25px;font-size:12px;background:#123a2f;color:#ffdf92}
+#leafBtn svg{width:28px;height:28px}#leafBtn.glint{box-shadow:0 0 14px #ffcb54;border-color:#fff3bd}
+#leafBtn[hidden],#glade [hidden]{display:none!important}
+#glade{width:min(94vw,420px);padding:0;max-height:94dvh;border-radius:22px;border:2px solid #c59f56;color:#ffeac0;background:#0b2b25;overflow:auto;text-align:center;line-height:1.5;word-break:keep-all}
+#glade::backdrop{background:#001911ba}
+#gladeTop{position:sticky;top:0;background:#0b2b25fa;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:9px 13px;font-size:13px;letter-spacing:1px;color:#bcecc9}
+#gladeTop button{font-size:13px;padding:7px 15px}
+#stage,#snapshot{display:block;width:100%;height:auto;max-height:46dvh;object-fit:contain;background:#081930;user-select:auto}
+#glade h2{font:700 22px serif;margin:16px 10px 8px;color:#ffdd87}
+#gladeCopy{white-space:pre-line;margin:0 16px 13px;color:#e5f0db;font-size:14px}
+#gladeChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 14px 15px}
+#gladeChoices>*{margin:0;background:#154336;color:#e9f5dd;border:1px solid #7e9067;border-radius:12px;font-size:13px;padding:12px 5px;text-decoration:none;line-height:1.5;white-space:pre-line}
+#gladeChoices .gold{background:linear-gradient(#ffe8ab,#e1b556);color:#3e280a;border-color:#efd998;grid-column:1/-1}
+#gladeChoices .wide{grid-column:1/-1}#gladeChoices button:disabled{opacity:.63}
+#gladeChoices .worn{border-color:#ffdc76;color:#ffdc76;background:#4a4426}
+@media(max-height:540px){#leafBtn{top:145px;left:7px;padding:3px}#leafBtn svg{width:18px;height:18px}#stage,#snapshot{max-height:35dvh}}
+</style>
+<button id="leafBtn" hidden aria-label="정령 루미와 대화하기"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#a4ee9f" d="M18 15Q5 15 6 3Q17 2 18 15M18 13Q20 0 31 3Q30 13 18 13"/><path fill="#ffdf87" d="M3 20Q-2 11 10 15L29 14Q39 12 32 22Q31 34 18 34Q4 34 3 20"/><ellipse cx="18" cy="22" rx="11" ry="8" fill="#184433"/><path d="M14 20v4m8-4v4" stroke="#fff7be" stroke-width="3" stroke-linecap="round"/></svg><span id="leafTag">루미</span></button>
+<dialog id="glade" aria-labelledby="gladeTitle">
+<div id="gladeTop"><span id="gladeLine"></span><button id="leaveGlade">닫기</button></div>
+<canvas id="stage" width="720" height="600" aria-label="별빛 숲 무대"></canvas>
+<img id="snapshot" alt="한일 늘푸름제 숲속 기념사진" hidden>
+<h2 id="gladeTitle"></h2><p id="gladeCopy"></p><div id="gladeChoices"></div></dialog>
+<style>
+#glade.planning #stage{max-height:22dvh;object-fit:cover;object-position:50% 47%}
+#glade.planning #gladeLine{font-size:12px}
+#gladeChoices .decision{background:linear-gradient(115deg,#235345,#123f33);padding:13px;text-align:left;line-height:1.55;font-size:14px}
+#gladeChoices .decision::before{content:'✧　';color:#f6cb75}
+#gladeChoices .decision:focus-visible,#gladeChoices .decision:active{outline:2px solid #f7d383}
+</style>
