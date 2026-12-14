@@ -65,14 +65,54 @@ function npcModel(kind,rand){
  parts.forEach(([x,y,z,a,b,c,col],i)=>{o.position.set(x,y,z);o.scale.set(a,b,c);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);mesh.setColorAt(i,new T.Color(col))})
  return mesh
 }
-function npcLines(kind){
- const roomStar=star.visible,crystal=missions.has(idx)
+// 대사: 성격(탐험가 5가지) + 장소 분위기 + 진행 상황 + 이 장소의 보상 상태를 섞은 묶음에서 고른다.
+// 같은 친구에게 다시 가면 아직 안 들은 대사가 나오고, 바로 앞에 본 말은 다른 친구도 반복하지 않는다.
+const npcTraits=['응원','길잡이','몽상','퀴즈','축제']
+const npcTalk={
+ 응원:['오늘 너 눈빛이 반짝반짝해!','천천히 해도 괜찮아. 한 걸음씩 가 보자','틀려도 괜찮아, 다시 고르면 돼!','너라면 별빛 33개 다 모을 수 있어','같이 모험하는 친구가 있어서 든든해','지쳤으면 잠깐 쉬었다 가도 돼','방금 지나가는 모습 멋졌어!'],
+ 길잡이:['층마다 계단이 왼쪽·중앙·오른쪽에 있어','위쪽 지도 버튼을 열면 다른 층으로 바로 갈 수 있어','길을 잃으면 정면 버튼으로 시점을 되돌려 봐','화면을 드래그하면 주변을 둘러볼 수 있어','방향키를 길게 누르면 계속 걸어가','나가기 버튼으로 이전 장소에 돌아갈 수 있어','미니맵에서 지금 있는 곳을 확인해 봐'],
+ 몽상:['북극성은 늘 같은 자리에서 길을 알려 준대','이 학교 어딘가에 숲으로 통하는 문이 있대…','반딧불이 모이는 곳엔 소원이 숨어 있대','덩굴이 자라는 소리, 들려?','별빛을 모을수록 숲이 조금씩 자란대','밤하늘 별자리 중에 뭘 제일 좋아해?','루미가 숲의 비밀을 알고 있을지도 몰라'],
+ 퀴즈:['모르는 문제는 힌트를 먼저 눌러 봐','파란 수정 문제는 차근차근 읽으면 풀 수 있어!','틀리면 해설을 읽어 보면 금방 이해돼','도장을 받은 수정은 수첩에서 다시 풀어 볼 수 있어','문제를 끝까지 읽는 게 제일 중요해','보기 네 개 중에 하나씩 지워 보는 것도 방법이야'],
+ 축제:['늘푸름제 준비하느라 다들 바빠 보여','수첩에서 축제 기획단에 참여할 수 있어','친구 포토존에서 기념사진 찍어 봤어?','모험복을 갈아입으면 기분이 새로워져','축제 날엔 학교 곳곳이 더 반짝일 거야','함께하기로 친구랑 같은 모임에 들어와 봐']
+}
+const animalTalk={
+ fox:['킁킁… 이 근처에서 별빛 냄새가 나','나는 숲 여우야. 덩굴 사이로 다니는 걸 좋아해','꼬리 예쁘지? 매일 빗질해','쉿, 조용히 걸으면 반딧불이 다가와','여우는 길을 잘 기억해. 너도 지도를 봐 둬','반짝이는 건 뭐든 궁금해!','사람 학교는 처음인데 생각보다 재밌네','킁… 수정 쪽에서 시원한 바람이 불어'],
+ owl:['부엉… 모르는 문제는 힌트를 눌러 봐','부엉… 북극성처럼 차근차근 가 보자','부엉, 나는 밤새 책을 읽었어','지혜는 서두르지 않는 데서 온단다, 부엉','부엉… 해설까지 읽으면 두 배로 똑똑해져','높은 곳에서 보면 길이 다 보여','부엉… 오늘 밤 별이 참 밝겠구나','눈을 크게 뜨면 숨은 별빛도 보이지'],
+ rabbit:['깡충! 점프 버튼으로 나처럼 뛰어 봐','깡충깡충, 반딧불이 참 예쁘지?','당근은 없어도 별빛은 좋아','귀를 쫑긋 세우면 숲의 노래가 들려','깡충! 나 따라올 수 있어?','폭신한 풀밭이 그리워…','토끼는 겁이 많지만 너랑 있으면 괜찮아','깡충, 오늘은 어디까지 가 볼 거야?'],
+ deer:['숲의 길은 모두 북극성으로 이어져 있대','반딧불을 따라 걸으면 마음이 편해져','천천히 둘러봐. 덩굴 사이에도 볼거리가 많아','이 광장에서 모험이 시작되는 거야','바람에서 꽃 냄새가 나','뿔에 반딧불이 앉았다 갔어','별빛을 모으면 숲이 너에게 고마워할 거야','조용히 귀 기울이면 나무가 속삭여']
+}
+const roomTalk=[
+ [[0],['잔디광장 바람이 상쾌하다!','중앙현관으로 들어가면 학교 안 모험이 시작돼','여기 등불은 밤에 더 예뻐']],
+ [[1,2,4,41],['여기서 여러 길로 갈라져. 표지판을 잘 봐','처음 온 곳이면 미니맵부터 확인!']],
+ [[3],['도서관에서는 발소리도 살금살금','읽고 싶은 책 한 권쯤 찾아봐','책장 사이에도 별빛이 숨어 있을지 몰라']],
+ [[5,6,7,8,11,45],['실습실은 깨끗하게 쓰는 게 기본이야','손 씻기는 언제나 중요해!','누군가를 돌보는 일은 정말 멋진 것 같아']],
+ [[24,25,26,27,28],['카메라 앞에선 조금 떨리지?','영상 편집하는 거 은근 재밌어','방송 중엔 조용히! 쉿']],
+ [[30],['무한공방엔 만들고 싶은 게 가득해','손으로 만드는 건 마음까지 담기는 것 같아']],
+ [[31,32],['배경음악 들려? 숲의 노래야','♫ 위쪽 음악 버튼으로 소리를 조절할 수 있어','노래 한 소절 같이 흥얼거려 볼래?']],
+ [[33,34,35,36],['여긴 상상이 가득한 곳이야','그림 그리다 보면 시간이 금방 가','색깔 하나로 기분이 달라지지?']],
+ [[37],['금융실무실에선 계산도 척척!','용돈 기입장 써 본 적 있어?']],
+ [[20,21],['운동하고 나면 기분이 상쾌해','점프 버튼으로 몸 풀기 한 번!']],
+ [[14,15,16,17,22,23,54,59],['여기서 잠깐 쉬어 가도 돼','친구랑 수다 떨기 딱 좋은 곳이야','공부하다 지치면 창밖을 봐']],
+ [[19],['함께 생각하면 더 좋은 답이 나와','발표 준비는 늘 두근두근해']],
+ [[42,44,46],['여기선 목소리를 조금 낮추자','선생님께 인사하는 것 잊지 마']],
+ [[10,12,18,29,72,73,74],['복도에선 뛰지 말고 걸어가자','문 위 이름표를 보면 어디로 가는지 알 수 있어']],
+ [[...juniors,...seniors,...year2,...lower],['쉬는 시간엔 교실이 왁자지껄해','칠판에 북극성을 그려 볼까?','창가 자리는 햇살이 좋아']]
+]
+function npcLines(kind,trait=0){
+ const roomStar=star.visible,crystal=missions.has(idx),left=33-got.size
  const here=roomStar?(crystal?'파란 수정에 다가가면 문제가 나와. 힌트도 있으니 걱정 마!':'이 장소 어딘가에 금빛 별이 떠 있어. 찾아봐!'):idx<33&&got.has(idx)?'여기 별빛은 벌써 찾았구나! 다음 장소로 가 보자':crystal&&seals.has(idx)?'여기 수정 도장은 벌써 받았네! 멋지다':names[idx]+'도 천천히 둘러봐'
- if(kind==='student')return [names[idx]+'에 온 걸 환영해!',here,'별빛 '+got.size+'/33 · 도장 '+seals.size+'/8 모았네!','오른쪽 아래 💾 저장을 누르면 나중에 이어서 할 수 있어','위쪽 지도 버튼을 열면 다른 층으로 바로 갈 수 있어','북극성은 늘 같은 자리에서 길을 알려 준대']
- if(kind==='fox')return ['킁킁… 이 근처에서 별빛 냄새가 나',here,'나는 숲 여우야. 덩굴 사이로 다니는 걸 좋아해']
- if(kind==='owl')return ['부엉… 모르는 문제는 힌트를 눌러 봐',here,'부엉… 북극성처럼 차근차근 가 보자']
- if(kind==='rabbit')return ['깡충! 점프 버튼으로 나처럼 뛰어 봐',here,'깡충깡충, 반딧불이 참 예쁘지?']
- return ['숲의 길은 모두 북극성으로 이어져 있대',here,'반딧불을 따라 걸으면 마음이 편해져']
+ const progress=['별빛 '+got.size+'/33 · 도장 '+seals.size+'/8 모았네!',got.size===0?'첫 별빛을 찾으러 가 볼까?':left?'별빛이 '+left+'개 남았어. 힘내!':'별빛 33개 완성! 북극성이 환하게 빛나',seals.size===8?'수정 도장 8개를 다 모았구나! 대단해':'파란 수정 도장은 '+(8-seals.size)+'개 남았어']
+ const place=(roomTalk.find(([ids])=>ids.includes(idx))||[0,[]])[1]
+ if(kind==='student')return [names[idx]+'에 온 걸 환영해!',here,...progress,'오른쪽 아래 💾 저장을 누르면 나중에 이어서 할 수 있어',...npcTalk[npcTraits[trait%5]].filter(l=>onlineMode||!l.includes('함께하기')),...place]
+ return [here,...animalTalk[kind],...place.slice(0,1),progress[1]]
+}
+let npcLast=''
+function npcPick(u){
+ const lines=npcLines(u.kind,u.trait)
+ let pool=lines.filter(l=>!u.heard.has(l)&&l!==npcLast)
+ if(!pool.length){u.heard.clear();pool=lines.filter(l=>l!==npcLast)}
+ const text=u.first?lines[1]:pool[Math.floor(Math.random()*pool.length)]
+ u.first=false;u.heard.add(text);npcLast=text;return text
 }
 // 말풍선은 HTML로 그려 화면 안에 머물게 하고, 미니맵·루미 버튼 같은 조작 버튼을 가리지 않도록 아래로 비켜 준다.
 const npcSay=document.createElement('div');npcSay.id='npcSay';npcSay.hidden=true;npcSay.setAttribute('aria-live','polite');document.body.append(npcSay)
@@ -113,7 +153,7 @@ function populate(i){
   const kind=i===0?['deer','fox','student','rabbit','owl','rabbit'][n]:rand()<(hall?.18:.25)?['fox','owl','rabbit'][Math.floor(rand()*3)]:'student'
   const mesh=npcModel(kind,rand),turn=Math.atan2(-x,-(z-3))+(rand()-.5)*.8
   mesh.position.set(x*space,0,z*space);mesh.rotation.y=turn
-  mesh.userData={kind,x,z,turn,home:turn,phase:rand()*6.3,line:Math.floor(rand()*3)}
+  mesh.userData={kind,x,z,turn,home:turn,phase:rand()*6.3,trait:Math.floor(rand()*5),heard:new Set(),first:rand()<.5}
   crowd.add(mesh);crowdSpots.push([x,z,kind==='student'||kind==='deer'?.55:.42]);n++
  }
 }
@@ -131,7 +171,7 @@ function crowdTick(now,dt){
  }
  if(near!==crowdTalk?.mesh){
   dropBubble()
-  if(near){const u=near.userData,lines=npcLines(u.kind),text=lines[u.line%lines.length];u.line++
+  if(near){const u=near.userData,text=npcPick(u)
    crowdTalk={mesh:near,bubble:npcBubble(kinds[u.kind].name,text)}}
  }
  if(crowdTalk)placeBubble(crowdTalk.mesh.userData)

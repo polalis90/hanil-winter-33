@@ -65,7 +65,14 @@ with sync_playwright() as q:
  t.evaluate("p.set(0,0,11);crowdTick(performance.now(),.03)")
  assert t.evaluate("crowdTalk===null&&$('npcSay').hidden")
  # 대사에 진행 상황이 반영되고 실제 이름·학번·접속자 수 문구가 없다
- lines=t.evaluate("['student','fox','owl','rabbit','deer'].flatMap(k=>npcLines(k)).join('|')")
+ lines=t.evaluate("[0,1,2,3,4].flatMap(r=>npcLines('student',r)).concat(['fox','owl','rabbit','deer'].flatMap(k=>npcLines(k))).join('|')")
+ # 대사 다양성: 탐험가 성격 5가지, 동물마다 8줄 이상, 장소별 대사, 같은 친구에게 연달아 가도 반복 없음
+ div=t.evaluate("""()=>{build(3);const all=new Set();for(let r=0;r<5;r++)npcLines('student',r).forEach(l=>all.add(l))
+  const per=['fox','owl','rabbit','deer'].map(k=>new Set(npcLines(k)).size)
+  const u={kind:'student',trait:2,heard:new Set(),first:true},said=[];for(let n=0;n<12;n++)said.push(npcPick(u))
+  let rooms=0;for(const i of [0,3,6,26,32,34,37,21,17,19,42,18,13]){build(i);if(npcLines('student',0).some(l=>roomTalk.some(([ids,ls])=>ids.includes(i)&&ls.includes(l))))rooms++}
+  return {all:all.size,per,repeat:said.some((l,k)=>k&&l===said[k-1]),uniq:new Set(said).size,rooms}}""")
+ assert div['all']>=40 and min(div['per'])>=9 and not div['repeat'] and div['uniq']>=12 and div['rooms']==13,div
  assert '별빛 ' in lines and '/33' in lines
  for bad in ['학번','이름','명까지','동시 접속','산타','눈사람','트리']:assert bad not in lines,bad
  # 충돌: NPC를 통과할 수 없지만, 겹친 자리에서 시작해도 빠져나갈 수 있다
