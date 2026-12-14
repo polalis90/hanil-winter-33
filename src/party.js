@@ -75,7 +75,7 @@ function startGuide(){
  if(code&&!/^\d{4}$/.test(code)){partyInput.setCustomValidity('숫자 네 자리를 입력하거나 비워 주세요.');partyInput.reportValidity();return}
  guide.close();playMusic()
  if(!entered){
-  entered=true;lobby.hidden=true;fit();saveEnabled=true;$('radar').hidden=false;$('go').click()
+  entered=true;lobby.hidden=true;fit();saveEnabled=true;$('radar').hidden=false;$('go').click();showSaved()
   preview.dispose();preview.domElement.remove();if(preview.getContext().getExtension('WEBGL_lose_context'))preview.forceContextLoss()
  }
  if(party!==code){

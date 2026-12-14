@@ -24,7 +24,27 @@ function save(){
   localStorage.setItem(key,JSON.stringify(data));canWrite=true
   saveTime=new Date(data.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})
  }catch{canWrite=false}
+ showSaved()
 }
+// 어디서든 보이는 저장 버튼: 누르면 즉시 저장하고 결과를 버튼에 표시한다.
+let savedFlash
+function showSaved(flash=false){
+ const btn=$('saveBtn');btn.hidden=!entered
+ btn.classList.toggle('fail',!canWrite)
+ $('saveStamp').textContent=canWrite?(saveTime?saveTime.replace(/^(오전|오후) /,''):'자동 저장'):'저장 불가'
+ if(!flash)return
+ clearTimeout(savedFlash);btn.classList.toggle('done',canWrite)
+ $('saveLabel').textContent=canWrite?'✓ 완료':'⚠ 불가'
+ $('hint').textContent=canWrite?'저장 완료 · 이 브라우저에서 이어서 할 수 있어요':'저장이 막힌 브라우저예요 · 창을 닫으면 기록이 사라져요'
+ savedFlash=setTimeout(()=>{btn.classList.remove('done');$('saveLabel').textContent='💾 저장';update()},2200)
+}
+function saveNow(){
+ save();showSaved(true)
+ if(book.open)$('saveInfo').textContent=canWrite?'✓ 이 브라우저에 저장됨 · '+saveTime:'저장할 수 없어요. 이 창을 닫으면 기록이 사라져요.'
+}
+$('saveBtn').onclick=saveNow
+$('saveBook').onclick=saveNow
+$('saveMap').onclick=()=>{saveNow();$('location').textContent=canWrite?'✓ 저장했어요 · '+saveTime:'저장할 수 없는 브라우저예요'}
 function arrived(i){
  if(!saveEnabled)return
  visited.add(i);save()
@@ -52,7 +72,7 @@ function initSave(){
   paint();wear([1,2,3].includes(d.costume)&&loot&(1<<(d.costume-1))?d.costume:0);$('resumeBox').close();playMusic()
   entered=true;lobby.hidden=true;fit();saveEnabled=true
   preview.dispose();preview.domElement.remove()
-  build(d.room);$('radar').hidden=false
+  build(d.room);$('radar').hidden=false;showSaved()
  }
  $('lastSave').textContent=names[d.room]+' · 별빛 '+d.stars.length+'/33 · 도장 '+d.seals.length+'/8'
  $('resume').onclick=restore

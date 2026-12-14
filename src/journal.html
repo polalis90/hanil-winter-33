@@ -40,12 +40,17 @@
 }
 @media(max-width:400px){header #score{padding:5px 6px}header section:first-child{padding:6px}header small{letter-spacing:0;font-size:9px}#room{font-size:11px}}
 @media(max-height:520px) and (orientation:landscape){#hint{top:62px;max-width:54vw}#radar{top:68px}#partyStatus{top:65px}}
+footer #saveBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1;background:linear-gradient(#2c5a3c,#0c2a1e)}
+#saveBtn b{font:700 13px system-ui}#saveBtn small{font:600 9px system-ui;letter-spacing:0;color:#a9dcc4;margin:0;white-space:nowrap}
+#saveBtn.done{border-color:#9ff0c5;box-shadow:0 0 12px #8be8b2aa}#saveBtn.fail{border-color:#ff9a7a}#saveBtn.fail small{color:#ffb39b}
+footer #saveBtn[hidden]{display:none}
+@media(max-height:420px){#saveBtn small{display:none}}
 </style>
 <button id="radar" hidden aria-label="미니맵 크게 보기"><canvas id="mini" width="270" height="198"></canvas>미니맵 ＋</button>
 <dialog id="resumeBox"><small>제33회 한일 늘푸름제</small><h2>다시 만난 탐험가</h2><p id="lastSave"></p><p>이 기기의 브라우저에 저장된 기록이에요.</p><button id="resume" class="hot">이어서 탐험하기</button><button id="newStart">새로 시작하기</button></dialog>
 <dialog id="eraseBox"><h2>처음부터 시작할까요?</h2><p>이 브라우저에 저장된 캐릭터, 별빛, 도장과 방문 기록이 지워져요. 인증서를 남기려면 먼저 이미지로 저장하세요.</p><button id="cancelErase">취소하고 돌아가기</button><button id="eraseNow">기록을 지우고 새로 시작</button></dialog>
 <dialog id="journal"><button id="dismissBook">닫기</button><small id="traveller"></small><h2>탐험 수첩</h2><div id="stats"></div>
-<p id="saveInfo"></p><button id="nextQuest" class="action hot"></button>
+<p id="saveInfo"></p><button id="saveBook" class="action">💾 지금 저장하기</button><button id="nextQuest" class="action hot"></button>
 <button id="forestEnd" class="action hot" hidden>북극성 엔딩 보기</button><button id="productionBtn" class="action hot"></button><button id="drillBtn" class="action"></button><h3>수정 도장 · 4층과 5층</h3><div id="stamps"></div>
 <button id="getCert" class="action hot">인증서 보기 · PNG 저장</button><button id="seeStars" class="action">별빛 기념 카드 다시 보기</button>
 <h3>일반 퀴즈 · 지혜의 별빛</h3><div id="regularList"></div>
