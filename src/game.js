@@ -102,7 +102,7 @@ function enchanted(i){
  }
 }
 
-function flush(){enchanted(idx);let m=new T.InstancedMesh(cube,mat,boxes.length),o=new T.Object3D();boxes.forEach(([x,y,z,a,b,c,col,rot],i)=>{o.position.set(x,y,z);o.scale.set(a,b,c);o.rotation.z=rot;o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,new T.Color(col))});world.add(m)}
+function flush(){enchanted(idx);let m=new T.InstancedMesh(cube,mat,boxes.length),o=new T.Object3D();boxes.forEach(([x,y,z,a,b,c,col,rot],i)=>{o.position.set(x,y,z);o.scale.set(a,b,c);o.rotation.z=rot;o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,new T.Color(col))});world.add(m);populate(idx)}
 function part(x,y,z,a,b,c,col){let o=new T.Mesh(cube,new T.MeshLambertMaterial({color:col}));o.position.set(x,y,z);o.scale.set(a,b,c);hero.add(o);return o}
 let legs=[],arms=[]
 for(let s of [-1,1]){legs.push(part(s*.15,.28,0,.25,.55,.29,ink));arms.push(part(s*.4,.85,0,.19,.57,.32,0x157051));part(s*.16,1.52,-.35,.06,.09,.03,ink)}
@@ -616,7 +616,7 @@ function ok(a,b){
    if(!lane&&(b< -4.16||flights[idx]?.some(([cx])=>Math.abs(cx-a)<1.89)))return false
    if(p.z< -1.5&&lane!==flightAt(idx,p.x))return false
   }
-  return walls.every(([u,v,l,m])=>Math.abs(a-u)>l||Math.abs(b-v)>m)
+  return walls.every(([u,v,l,m])=>Math.abs(a-u)>l||Math.abs(b-v)>m)&&npcFree(a,b)
  }
  if(flights[idx]&&b< -1.5){
   const lane=flightAt(idx,a)
@@ -624,7 +624,7 @@ function ok(a,b){
   if(idx!==3&&(a>=10||idx===54&&a<=-10)&&!lane)return false
   if(p.z< -1.5&&lane!==flightAt(idx,p.x))return false
  }
- if((idx===43||idx===54||idx===59)&&b< -4.15&&!flightAt(idx,a))return false;if([1,5].includes(idx)&&b< -1.24&&Math.abs(a)>1.28&&Math.abs(a)<1.79&&!(idx===5&&b> -4.24))return false;return Math.abs(a)<w-.6&&b> -8.13&&b<(idx?8.2:15)&&walls.every(([u,v,l,m])=>Math.abs(a-u)>l||Math.abs(b-v)>m)}
+ if((idx===43||idx===54||idx===59)&&b< -4.15&&!flightAt(idx,a))return false;if([1,5].includes(idx)&&b< -1.24&&Math.abs(a)>1.28&&Math.abs(a)<1.79&&!(idx===5&&b> -4.24))return false;return Math.abs(a)<w-.6&&b> -8.13&&b<(idx?8.2:15)&&walls.every(([u,v,l,m])=>Math.abs(a-u)>l||Math.abs(b-v)>m)&&npcFree(a,b)}
 if(ok(p.x+dx,p.z))p.x+=dx;if(ok(p.x,p.z+dz))p.z+=dz
 if(d>.05){hero.rotation.y=Math.atan2(-dx,-dz);time+=dt*12}
 dy-=dt*13;h=Math.max(0,h+dy*dt);ground=flights[idx]?flightHeight(idx,p.x,p.z):[1,5].includes(idx)&&Math.abs(p.x)<1.5?Math.max(0,Math.min(12,Math.floor(idx===5?(-p.z-4.24)/.24:(-p.z-1.25)*2)+1))*.2:0;p.y=ground+h;shadow.position.set(p.x*space,ground+.055,p.z*space)
@@ -634,6 +634,7 @@ const nearStar=Math.hypot(p.x-star.position.x,p.z-star.position.z)<1.18
 if(!nearStar)skippedRoom=-1
 if(star.visible&&nearStar&&skippedRoom!==idx){if(missions.has(idx)||starsQuiz.includes(idx)){ask();return}star.visible=false;got.add(idx);save();if(idx===32)bell();update();finish()}
 
+crowdTick(now,dt)
 if(p.z< -7.05&&flightAt(idx,p.x)){takeFlight(flightAt(idx,p.x));return}
 if(doors[idx]){corridorMove();return renderHall()}
 if(idx===43||idx===54||idx===59){schoolMove();return renderHall()}
@@ -668,7 +669,7 @@ preview.setSize(360,360,false);$('model').append(preview.domElement);lens.positi
 studio.add(doll,sun.clone(),new T.HemisphereLight(0xffffff,0xffdfc6,2.25))
 for(let j=0;j<2;j++){let m=new T.Mesh(new T.CylinderGeometry(1.17-j*.06,1.17-j*.06,.09,48),new T.MeshLambertMaterial({color:j?0x476137:0xf8bd4c}));m.position.y=-.14+j*.09;studio.add(m)}
 doll.rotation.y=Math.PI-.15
-let base=hero.children.slice(),hair=[],styles=[[],[],[]]
+let base=hero.children.slice(),hair=[],styles=[[],[],[]],cheeks=[],glints=[],corners=[],brows=[]
 for(let m of base.slice(10,12).concat(base.slice(15,17)))m.visible=false
 function add(list,...params){list.push(part(...params))}
 for(let s of [-1,1]){
@@ -677,22 +678,37 @@ add(styles[0],s*.44,1.09,.18,.21,.92,.33,0)
 add(styles[1],s*.37,1.27,.11,.17,.34,.49,0)
 add(styles[2],s*.51,1.24,.15,.24,.73,.35,0)
 part(s*.4,.59,0,.197,.13,.34,white)
-part(s*.2,1.43,-.344,.1,.052,.02,0xfd957e)
+cheeks.push(part(s*.2,1.43,-.344,.1,.052,.02,0xfd957e))
 part(s*.16,.089,-.04,.28,.16,.41,white)
-part(s*.16,1.55,-.371,.024,.024,.009,white)}
+glints.push(part(s*.16,1.55,-.371,.024,.024,.009,white))
+corners.push(part(s*.072,1.405,-.346,.03,.028,.022,0x8e453d))
+brows.push(part(s*.16,1.62,-.352,.11,.022,.02,0x432a39))}
 add(hair,0,1.87,0,.83,.16,.78,0);add(hair,-.23,1.72,-.36,.33,.19,.09,0)
-part(0,1.39,-.346,.12,.026,.022,0x8e453d)
+let mouth=part(0,1.39,-.346,.12,.026,.022,0x8e453d)
 part(.34,1.81,-.401,.23,.11,.07,0xffc746)
 let skirt=part(0,.59,0,.73,.21,.53,ink);part(0,.48,0,.74,.045,.54,white)
-let sets=[['피부','ffe0bc','f6bd91','dd986d','ac6c48','81482e','603420'],['머리','긴 머리','단발','양 갈래'],['머리색','301e25','69372a','ae603d','edb45d','49385e','983354'],['모험복','ae2245','18725a','2366ba','9858b5','e45a8f','ed9d20'],['스카프','ffcf57','df3644','64dad9','feefe2','e489be','384485']],choice=[1,0,0,1,0]
+let sets=[['피부','ffe0bc','f6bd91','dd986d','ac6c48','81482e','603420'],['머리','긴 머리','단발','양 갈래'],['머리색','301e25','69372a','ae603d','edb45d','49385e','983354'],['모험복','ae2245','18725a','2366ba','9858b5','e45a8f','ed9d20'],['스카프','ffcf57','df3644','64dad9','feefe2','e489be','384485'],['표정','🙂 생글','😄 활짝','😉 윙크','😮 놀람','☺️ 수줍']],choice=[1,0,0,1,0,0]
+// 표정: 0 생글 1 활짝 2 윙크 3 놀람 4 수줍 (눈·입·볼·눈썹 블록만 바꿈)
+function face(e){
+ e=Math.max(0,Math.min(4,e|0))
+ const eyes=[base[2],base[5]]
+ eyes.forEach((m,k)=>{const shut=e===1||e===2&&k===0;m.scale.set(shut?.1:e===3?.075:.06,shut?.03:e===3?.12:e===4?.07:.09,.03);m.position.y=shut?1.51:e===3?1.53:1.52})
+ glints.forEach((m,k)=>{m.visible=!(e===1||e===2&&k===0);m.position.y=e===3?1.565:1.55})
+ mouth.scale.set(e===1?.17:e===3?.07:e===4?.07:.12,e===1?.075:e===3?.075:.026,.022);mouth.position.y=e===1?1.375:e===3?1.37:1.39
+ mouth.material.color.set(e===1||e===3?0x6e2830:0x8e453d)
+ corners.forEach(m=>m.visible=e===0||e===2||e===4)
+ corners.forEach(m=>m.position.y=e===4?1.4:1.405)
+ cheeks.forEach(m=>{m.scale.set(e===4?.15:.1,e===4?.075:.052,.02);m.material.color.set(e===4?0xff7f86:0xfd957e)})
+ brows.forEach((m,k)=>{m.visible=e===3||e===2;m.position.y=e===3?1.66:1.62;m.rotation.z=e===2?(k?-.25:.25):0})
+}
 function paint(){
 let color=j=>parseInt(sets[j][choice[j]+1],16)
-base[7].material.color.set(color(0));styles.forEach((a,k)=>a.forEach(m=>m.visible=k===choice[1]))
-for(let m of [base[8],base[9],...hair,...styles.flat()])m.material.color.set(color(2))
+face(choice[5]);base[7].material.color.set(color(0));styles.forEach((a,k)=>a.forEach(m=>m.visible=k===choice[1]))
+for(let m of [base[8],base[9],...hair,...styles.flat(),...brows])m.material.color.set(color(2))
 for(let m of [...arms,base[6],skirt])m.material.color.set(color(3))
 for(let m of base.slice(-2))m.material.color.set(color(4))
 doll.clear();hero.children.forEach(m=>doll.add(m.clone()));preview.render(studio,lens)}
-sets.forEach(([name,...opts],j)=>{let row=document.createElement('div');row.className='row';row.innerHTML='<span>'+name+'</span>';$('styles').append(row);opts.forEach((v,k)=>{let b=document.createElement('button');if(j===1)b.textContent=v;else b.style.background='#'+v;b.ariaLabel=name+' '+(k+1);row.append(b);b.setAttribute('aria-pressed',choice[j]===k);b.onclick=()=>{choice[j]=k;row.querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',i===k));paint()}})})
+sets.forEach(([name,...opts],j)=>{let row=document.createElement('div');row.className='row';row.innerHTML='<span>'+name+'</span>';$('styles').append(row);opts.forEach((v,k)=>{let b=document.createElement('button');if(j===1)b.textContent=v;else if(j===5){let[e,t]=v.split(' ');b.className='face';b.innerHTML='<b>'+e+'</b><small>'+t+'</small>'}else b.style.background='#'+v;b.ariaLabel=name+' '+(j===5?v.split(' ')[1]:k+1);row.append(b);b.setAttribute('aria-pressed',choice[j]===k);b.onclick=()=>{choice[j]=k;row.querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',i===k));paint()}})})
 paint();$('cw').onclick=()=>{doll.rotation.y+=.65;paint()};$('ccw').onclick=()=>{doll.rotation.y-=.65;paint()}
 $('nick').oninput=e=>e.target.value=e.target.value.replace(/\D/g,'')
 $('play').onclick=()=>{let n=$('nick').value;if(n&&n.length!==5){$('nick').focus();$('nick').setCustomValidity('숫자 5자리를 입력하거나 비워 주세요');$('nick').reportValidity();return}if(n)document.querySelector('header small').textContent='모험가 '+n;playMusic();showGuide()}
@@ -700,4 +716,5 @@ document.querySelectorAll('#arrows button').forEach((b,j)=>{let k=['ArrowUp','Ar
 
 /*@@PARTY@@*/
 /*@@GLADE@@*/
+/*@@CROWD@@*/
 build(0);initSave();requestAnimationFrame(frame)

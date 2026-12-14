@@ -12,15 +12,18 @@ function setPals(rows){
  for(const id of pals.keys())if(!rows.some(v=>v.id===id))removePal(id)
  rows.forEach(({id,state},k)=>{
   let entry=pals.get(id)
+  const look=state.slice(4,9).join()+'/'+(state[10]||0)
+  if(entry&&entry.look!==look){removePal(id);entry=null}
   if(!entry){
+   face(state[10]||0)
    const parts=hero.children.filter(m=>m.isMesh).filter(m=>!styles.flat().includes(m)||styles[state[5]].includes(m)).filter(m=>m.visible||styles.flat().includes(m))
    const mesh=new T.InstancedMesh(cube,new T.MeshLambertMaterial(),parts.length)
    parts.forEach((m,i)=>{
     m.updateMatrix();mesh.setMatrixAt(i,m.matrix)
-    let g=m===base[7]?0:hair.includes(m)||styles.flat().includes(m)||[base[8],base[9]].includes(m)?2:[...arms,base[6],skirt].includes(m)?3:base.slice(-2).includes(m)?4:-1
+    let g=m===base[7]?0:hair.includes(m)||styles.flat().includes(m)||[base[8],base[9],...brows].includes(m)?2:[...arms,base[6],skirt].includes(m)?3:base.slice(-2).includes(m)?4:-1
     mesh.setColorAt(i,g<0?m.material.color:new T.Color(parseInt(sets[g][state[g+4]+1],16)))
    })
-   scene.add(mesh);entry={mesh,goal:new T.Vector3()};pals.set(id,entry)
+   face(choice[5]);scene.add(mesh);entry={mesh,goal:new T.Vector3(),look};pals.set(id,entry)
   }
   if(entry.dress!==(state[9]||0)){
    if(entry.gear)scene.remove(entry.gear)
@@ -49,7 +52,7 @@ async function syncGroup(epoch){
  if(!document.hidden){
   const room=idx, ctl=new AbortController(), timeout=setTimeout(()=>ctl.abort(),5500)
   try{
-   const state=[p.x,p.y,p.z,hero.rotation.y,...choice,costume].map(v=>Math.round(v*100)/100)
+   const state=[p.x,p.y,p.z,hero.rotation.y,...choice.slice(0,5),costume,choice[5]].map(v=>Math.round(v*100)/100)
    const response=await fetch('/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({party,token,room,state}),signal:ctl.signal})
    if(!response.ok)throw Error()
    const rows=await response.json()

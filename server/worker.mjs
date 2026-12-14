@@ -11,8 +11,8 @@ async function sync(request,db){
  if(typeof token!=='string'||!/^[0-9a-f]{32}$/.test(token))return reply({},400)
  if(leave===true){await db.prepare('DELETE FROM forest_presence WHERE token=?').bind(token).run();return reply({})}
  if(typeof party!=='string'||!/^\d{4}$/.test(party)||!Number.isInteger(room)||room<0||room>74||
-   !Array.isArray(state)||![9,10].includes(state.length)||!state.every((n,k)=>Number.isFinite(n)&&
-     (k<4?Math.abs(n)<=[37,7,16,3.2][k]:Number.isInteger(n)&&n>=0&&n<=(k===5?2:k===9?3:5))))return reply({},400)
+   !Array.isArray(state)||![9,10,11].includes(state.length)||!state.every((n,k)=>Number.isFinite(n)&&
+     (k<4?Math.abs(n)<=[37,7,16,3.2][k]:Number.isInteger(n)&&n>=0&&n<=(k===5?2:k===9?3:k===10?4:5))))return reply({},400)
  const now=Date.now()
  const queries=[
  db.prepare('INSERT INTO forest_presence(token,party,room,state,seen) VALUES(?,?,?,?,?) ON CONFLICT(token) DO UPDATE SET party=excluded.party, room=excluded.room,state=excluded.state,seen=excluded.seen WHERE forest_presence.seen<?').bind(token,party,room,JSON.stringify(state),now,now-900),

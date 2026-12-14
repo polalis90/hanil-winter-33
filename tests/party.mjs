@@ -22,4 +22,12 @@ const results=await Promise.all(Array.from({length:300},(_,i)=>join(1000+i)))
 assert.equal(results.at(-1).length,8)
 db.exec('UPDATE forest_presence SET seen=0')
 assert.equal((await join(8000)).length,0)
-console.log('OK: 300 simulated requests, isolation, cap, exit, expiry')
+// 5차: 표정(11번째 값 0~4)을 함께 보내는 새 버전과 10개 값을 보내는 이전 버전이 섞여도 된다
+async function raw(n,state){return worker.fetch(new Request('https://example.invalid/sync',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:n.toString(16).padStart(32,'b'),party:'2222',room:12,state})}),{DB})}
+assert.equal((await raw(1,[0,0,2,1,1,1,2,3,4,0])).status,200)
+assert.equal((await raw(2,[0,0,2,1,1,1,2,3,4,0,3])).status,200)
+assert.equal((await raw(3,[0,0,2,1,1,1,2,3,4,0,5])).status,400)
+assert.equal((await raw(4,[0,0,2,1,1,1,2,3,4,0,1.5])).status,400)
+const mixed=await (await raw(1,[0,0,2,1,1,1,2,3,4,0])).json()
+assert(mixed.some(v=>v.state.length===11&&v.state[10]===3))
+console.log('OK: 300 simulated requests, isolation, cap, exit, expiry, expression')
