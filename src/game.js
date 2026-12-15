@@ -688,7 +688,7 @@ B(0,top+.024,-7.8,3.7,.04,1.45,teal)
 const quiz=/*@@QUIZ@@*/[]
 /*@@JOURNAL@@*/
 /*@@REWARDS@@*/
-function update(){let bonus=missions.has(idx);$('score').textContent='★ '+got.size+'/33  ◆ '+seals.size+'/8';$('hint').textContent=star.visible&&starsQuiz.includes(idx)?'금빛 별에 다가가 일반 퀴즈를 풀어요':bonus?(star.visible?'파란 수정을 누르거나 가까이 가세요':'도장 획득 · 지도에서 다음 미션 찾기'):doors[idx]?floorGuide[idx]:idx>=79?(idx===81?'풍선 무대 앞 의자에 앉아 보세요 · 나가기는 뒤쪽':idx===79?'식탁 의자에 앉아 보세요 · 나가기는 뒤쪽':'창가 자리에 앉아 보세요 · 나가기는 뒤쪽'):idx===73||idx===74?'나가기 · 4층 학생 쉼터':(juniors.includes(idx)||seniors.includes(idx)||lower.includes(idx)||year2.includes(idx))?'나가기 · 교실 복도로 돌아가기':idx===3?'계단 · 2층 3학년 5~8반　노란 발판 · 1층 복도':idx===42?'↑ 반대편 문으로 나가면 3학년 5~8반':idx===41?'← 왼쪽 금빛 문 · 행정실 · 교장실':idx===2&&!star.visible?'오른쪽 금빛 문 · 산학협력실 →':idx===75?'민원 창구 뒤에서 직원분들이 일하고 있어요 · 나가기는 뒤쪽':idx===76?'교장실 · 소파 옆으로 걸어 둘러보세요 · 나가기는 뒤쪽':idx===77?'왼쪽은 조용한 독서 공간 · 나가기는 뒤쪽':idx===78?'보건의료행정실 · 상담 창구와 피부 관리 공간':idx>=42?'나가기 · 2층 복도로 돌아가기':idx===1?'← 행정실·교장실·도서관 가는 길　↑ 계단　간호과 →':[3,6,7,8].includes(idx)&&!star.visible?'뒤쪽 노란 발판으로 돌아가세요':!star.visible?('민트색 발판  ·  '+names[nextRoom(idx)]):bonus?'파란 수정을 누르거나 가까이 가세요':star.position.x>1?'오른쪽 별빛을 모으세요':star.position.x< -1?'왼쪽 별빛을 모으세요':'↑ 길게 눌러 별빛을 모으세요'}
+function update(){let bonus=missions.has(idx);$('score').textContent='★ '+got.size+'/33  ◆ '+seals.size+'/8';$('hint').textContent=star.visible&&starsQuiz.includes(idx)?'금빛 별에 다가가 일반 퀴즈를 풀어요':bonus?(star.visible?'파란 수정을 누르거나 가까이 가세요':'도장 획득 · 지도에서 다음 미션 찾기'):doors[idx]?floorGuide[idx]:idx>=79?(idx===81?(ground>.8?'무대 위! 마이크 앞에서 점프로 인사해 보세요':'무대 양옆 계단으로 올라가 보세요 · 나가기는 뒤쪽'):idx===79?'식탁 의자에 앉아 보세요 · 나가기는 뒤쪽':'창가 자리에 앉아 보세요 · 나가기는 뒤쪽'):idx===73||idx===74?'나가기 · 4층 학생 쉼터':(juniors.includes(idx)||seniors.includes(idx)||lower.includes(idx)||year2.includes(idx))?'나가기 · 교실 복도로 돌아가기':idx===3?'계단 · 2층 3학년 5~8반　노란 발판 · 1층 복도':idx===42?'↑ 반대편 문으로 나가면 3학년 5~8반':idx===41?'← 왼쪽 금빛 문 · 행정실 · 교장실':idx===2&&!star.visible?'오른쪽 금빛 문 · 산학협력실 →':idx===75?'민원 창구 뒤에서 직원분들이 일하고 있어요 · 나가기는 뒤쪽':idx===76?'교장실 · 소파 옆으로 걸어 둘러보세요 · 나가기는 뒤쪽':idx===77?'왼쪽은 조용한 독서 공간 · 나가기는 뒤쪽':idx===78?'보건의료행정실 · 상담 창구와 피부 관리 공간':idx>=42?'나가기 · 2층 복도로 돌아가기':idx===1?'← 행정실·교장실·도서관 가는 길　↑ 계단　간호과 →':[3,6,7,8].includes(idx)&&!star.visible?'뒤쪽 노란 발판으로 돌아가세요':!star.visible?('민트색 발판  ·  '+names[nextRoom(idx)]):bonus?'파란 수정을 누르거나 가까이 가세요':star.position.x>1?'오른쪽 별빛을 모으세요':star.position.x< -1?'왼쪽 별빛을 모으세요':'↑ 길게 눌러 별빛을 모으세요'}
 const pad=$('pad'),cv=r.domElement,modal=$('modal')
 function clear(){keys={};jx=jz=0;drag=null;$('stick').style.transform=''}
 $('reset').onclick=()=>{yaw=0;tilt=idx?.28:.12}
@@ -740,7 +740,8 @@ if(sitAt&&d>.05)standUp()
 if(!sitAt){if(ok(p.x+dx,p.z))p.x+=dx;if(ok(p.x,p.z+dz))p.z+=dz}
 if(d>.05){hero.rotation.y=Math.atan2(-dx,-dz);time+=dt*12;if(h===0){const k=Math.floor(time/Math.PI);if(k!==stepK){stepK=k;sfx('step')}}}
 skyTick(now)
-dy-=dt*13;h=Math.max(0,h+dy*dt);ground=flights[idx]?flightHeight(idx,p.x,p.z):[1,5].includes(idx)&&Math.abs(p.x)<1.5?Math.max(0,Math.min(12,Math.floor(idx===5?(-p.z-4.24)/.24:(-p.z-1.25)*2)+1))*.2:0;p.y=ground+h;shadow.position.set(p.x*space,ground+.055,p.z*space)
+dy-=dt*13;h=Math.max(0,h+dy*dt);ground=idx===81?stageHeight(p.x,p.z):flights[idx]?flightHeight(idx,p.x,p.z):[1,5].includes(idx)&&Math.abs(p.x)<1.5?Math.max(0,Math.min(12,Math.floor(idx===5?(-p.z-4.24)/.24:(-p.z-1.25)*2)+1))*.2:0;p.y=ground+h;shadow.position.set(p.x*space,ground+.055,p.z*space)
+if(idx===81)stageTick()
 legs.forEach((v,i)=>{v.rotation.x=(h?.48:d>.05?.6*Math.sin(time):0)*(i?1:-1);arms[i].rotation.x=-v.rotation.x})
 sitTick()
 star.rotation.y=yaw+.82*Math.sin(now*.003);star.position.y=(idx?2.25:3.55)+.13*Math.sin(now*.004)

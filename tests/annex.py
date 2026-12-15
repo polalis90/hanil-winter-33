@@ -40,6 +40,18 @@ with sync_playwright() as q:
  t.evaluate('build(81)')
  bal=t.evaluate('world.children.find(m=>m.isInstancedMesh&&m.geometry.type==="SphereGeometry")?.count||0')
  assert bal>200,bal
+ # 무대 앞 계단으로 올라가 무대 위를 걷는다(앞면으로는 못 올라간다)
+ t.evaluate('crowd.clear();crowdSpots.length=0;p.set(0,0,-4.5);yaw=0;keys={ArrowUp:true}');t.wait_for_timeout(1500);t.evaluate('keys={}')
+ front=t.evaluate('[p.z,ground]');assert front[0]>-6.2 and front[1]==0,front
+ ys=[]
+ t.evaluate('p.set(7.3,0,-4.6);yaw=0;keys={ArrowUp:true}')
+ for _ in range(30):
+  t.wait_for_timeout(80);ys.append(t.evaluate('ground'))
+  if t.evaluate('p.z')<-7.4:break
+ t.evaluate('keys={}')
+ assert ys==sorted(ys) and len(set(ys)-{0})>=3 and ys[-1]==0.9,ys
+ t.evaluate('keys={ArrowLeft:true}');t.wait_for_timeout(1500);t.evaluate('keys={}')
+ on=t.evaluate("[p.x,p.y,ground,$('hint').textContent]");assert on[0]<4 and on[2]==0.9 and '무대 위' in on[3],on
  # 지도 목록과 이동, 저장 후 이어하기
  t.tap('#map') if t.locator('#map').count() else t.evaluate('menu()')
  t.wait_for_selector('#modal[open]')

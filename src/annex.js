@@ -90,8 +90,11 @@ function annexRoom(i){
   for(const s of [-1,1]){B(s*(w-.1),3.9,0,.08,.5,19.4,0x22356e);B(s*(w-.1),4.7,0,.06,.9,19.4,0xdde3e6)}
   // 무대
   B(0,.45,-7.95,17,.9,3.5,0xb98149);B(0,.91,-7.95,17.1,.04,3.6,0xd5a066);for(let k=-8;k<=8;k+=.5)B(k,.45,-6.19,.04,.86,.02,0x9a6a3a)
-  for(const s of [-1,1])for(let j=0;j<3;j++)B(s*(9.1+j*.4),.15+j*.15,-7.4,.4,.3+j*.3,1.6,0xb98149)
-  block(0,-7.95,17,3.5);for(const s of [-1,1])block(s*9.5,-7.4,1.2,1.6)
+  // 무대 앞 양쪽 계단(관객석 쪽에서 오른다). 무대 앞면은 막고 계단으로만 오른다
+  for(const s of [-1,1]){for(let j=0;j<3;j++){const h=.675-j*.225;B(s*7.3,h/2,-5.99+j*.4,1.4,h,.4,0xb98149);B(s*7.3,h+.01,-5.99+j*.4,1.42,.02,.42,0xd5a066)}
+   for(const e of [-1,1])B(s*7.3+e*.72,.95,-5.6,.05,1,1.3,0xd9b45a,0)}
+  block(0,-6.05,13,.3);for(const s of [-1,1])block(s*9.5,-7.4,2,3.6)
+  B(0,1.5,-7.3,.05,1.2,.05,0x2b2f35);B(0,2.12,-7.3,.12,.16,.12,0x2b2f35);B(0,.93,-7.3,.4,.04,.4,0x2b2f35);block(0,-7.3,.3,.3)
   B(0,2.6,-9.55,17,5.2,.2,0xf7f5ef)
   for(const s of [-1,1]){B(s*6.5,1.9,-9.4,.9,2,.08,0xb07d48);B(s*3.6,1.6,-9.42,.6,.5,.04,0xbfd6c9)}
   B(-5,1.35,-9,1.4,.9,.6,0x2a1a14);B(-5,1.82,-9,1.42,.05,.62,0x3b2a20)
@@ -108,9 +111,9 @@ function annexRoom(i){
   }
   // 풍선 아트: 무대 앞 가랜드, 왼쪽 큰 기둥 아치, 오른쪽 작은 기둥, 매단 꽃, 입구 아치
   const out=[];let sd=81;const rnd=()=>(sd=sd*16807%2147483647)/2147483647
-  for(let x=-8.4;x<=8.4;x+=.32){const y=1+.18*Math.sin(x*1.7)+rnd()*.25;out.push([x+rnd()*.1,y,-6.05+rnd()*.25,.2+rnd()*.17,pastel[Math.floor(rnd()*8)]])
+  for(let x=-8.4;x<=8.4;x+=.32){if(Math.abs(x)>6.4&&Math.abs(x)<8.2)continue;const y=1+.18*Math.sin(x*1.7)+rnd()*.25;out.push([x+rnd()*.1,y,-6.05+rnd()*.25,.2+rnd()*.17,pastel[Math.floor(rnd()*8)]])
    if(rnd()<.45)out.push([x,y+.28,-6.2,.13+rnd()*.08,pastel[Math.floor(rnd()*8)]])}
-  for(let x=-7.8;x<=7.8;x+=1.3)daisy(out,x+rnd()*.3,1.25+rnd()*.25,-5.82,.16+rnd()*.06,0xffffff,rnd()<.5?0xf6c33b:0xf08a5d)
+  for(let x=-7.8;x<=7.8;x+=1.3)if(Math.abs(x)<6.2)daisy(out,x+rnd()*.3,1.25+rnd()*.25,-5.82,.16+rnd()*.06,0xffffff,rnd()<.5?0xf6c33b:0xf08a5d)
   const column=(cx,top,lean,n)=>{for(let k=0;k<n;k++){const t=k/n,y=.25+t*top,x=cx+lean*Math.sin(t*2.6);for(let j=0;j<3;j++){const a=rnd()*6.3;out.push([x+Math.cos(a)*.3,y+rnd()*.2,-5.9+Math.sin(a)*.3,.2+rnd()*.17,pastel[Math.floor(rnd()*8)]])}
    if(k%3===1)daisy(out,x+.15,y+.1,-5.5,.2+rnd()*.06,k%2?0xffffff:0xf4a7b9,k%2?0xf6c33b:0xffffff)}}
   column(-9,4.4,.9,30);column(9.2,2.8,-.5,18)
@@ -131,3 +134,12 @@ function annexMove(){
  if(p.x>28.4){clear();build(g[2]);return true}
  return false
 }
+// 대강당 무대 높이: 무대 위 .9, 앞 계단 세 칸
+function stageHeight(x,z){
+ if(idx!==81)return 0
+ if(Math.abs(x)<8.5&&z< -6.19)return .9
+ const ax=Math.abs(x);if(ax>6.6&&ax<8&&z< -4.99&&z>=-6.19)return z< -5.79?.675:z< -5.39?.45:.225
+ return 0
+}
+let onStage=false
+function stageTick(){const on=ground>.8;if(on!==onStage){onStage=on;if(on)sfx('cheer');update()}}
