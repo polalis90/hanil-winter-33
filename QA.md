@@ -75,3 +75,4 @@ GAME=Hanil33-Play.html python3 tests/missions.py
 - node tests/load.mjs --players 600 --seconds 45: 로컬 Worker 코드와 SQLite로 600명을 모의한다. 서버 처리량 확인용이며 Cloudflare 실제 성능은 아니다.
 - 배포 주소 부하 시험: node tests/load.mjs --url https://hanil-33.ssh0811.workers.dev --players 150 --seconds 90
   - 무료 요금제에서는 이 시험도 하루 한도를 쓴다. 요청 약 4천 건, D1 쓰기 약 7천 행이다.
+- 2026-12-15 배포 주소 시험 결과: 150명·400명 모두 성공률 100%, 지연 중앙값 약 70ms, p99 약 0.2~0.3초(CHANGELOG-Phase6.md).
