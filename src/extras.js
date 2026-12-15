@@ -13,6 +13,7 @@ function sfx(kind){
    const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;fl.type='bandpass';fl.Q.value=q;fl.frequency.setValueAtTime(f,t0+at);if(to)fl.frequency.exponentialRampToValueAtTime(to,t0+at+len)
    g.gain.setValueAtTime(.0001,t0+at);g.gain.exponentialRampToValueAtTime(peak,t0+at+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+at+len);s.connect(fl);fl.connect(g);g.connect(out);s.start(t0+at);s.stop(t0+at+len+.02)}
   if(kind==='step')hiss(0,.07,idx?.05:.035,idx?1500+Math.random()*500:650+Math.random()*200,0,idx?2.5:1)
+  else if(kind==='stamp'){tone(150,0,.22,.11,'sine',55);hiss(0,.14,.09,420,160,.7);tone(988,.2,.3,.03,'triangle');tone(1318,.3,.42,.025,'triangle')}
   else if(kind==='jump')tone(330,0,.18,.05,'sine',720)
   else if(kind==='door'){hiss(0,.38,.05,350,1600,.8);tone(784,.16,.32,.025,'triangle');tone(1046,.26,.4,.02,'triangle')}
   else if(kind==='star')[1046,1318,1568,2093].forEach((f,k)=>tone(f,k*.07,.45,.05,'triangle'))

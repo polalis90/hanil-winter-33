@@ -70,7 +70,7 @@ async function syncGroup(epoch){
  if(generation===epoch)timer=setTimeout(()=>syncGroup(epoch),wait+Math.random()*750)
 }
 function showGuide(){
- clear();partyInput.value=party;guide.showModal();guide.scrollTop=0
+ clear();partyInput.value=party;if($('prologue').show)$('prologue').show(0);else prologue();guide.showModal();guide.scrollTop=0
  $('edit').textContent=entered?'그대로 돌아가기':'캐릭터 다시 꾸미기'
  $('enter').textContent=entered?'설정 적용하기':'숲으로 출발　→'
 }

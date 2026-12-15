@@ -15,14 +15,14 @@ def read(name):
 def build():
     questions = json.loads(read('src/quiz.json'))
     from collections import Counter
-    if Counter(q['room'] for q in questions[:32])!=Counter([3,6,11,17,19,26,30,32]+[33,34,35,36,37,72,73,74]*3) or any(q.get('trend') for q in questions[:32]) or Counter(q['room'] for q in questions[32:])!=Counter([3,6,11,17,19,26,30,32,33,34,35,36,37,72,73,74]*2) or not all(q.get('trend') for q in questions[32:]):
+    if Counter(q['room'] for q in questions[:32])!=Counter([3,6,11,17,19,26,30,32]+[75,77,42,49,55,71,72,35]*3) or any(q.get('trend') for q in questions[:32]) or Counter(q['room'] for q in questions[32:])!=Counter([3,6,11,17,19,26,30,32,75,77,42,49,55,71,72,35]*2) or not all(q.get('trend') for q in questions[32:]):
         raise ValueError('퀴즈 배치 오류')
     for q in questions:
         opts=[q['answer'],*q['wrong']]
         if len(opts)!=4 or len(set(opts))!=4 or not all(x.strip() for x in [*opts,q['question'],q['hint'],q['explanation']]):
             raise ValueError(q)
     data = json.dumps(questions, ensure_ascii=False, indent=2).replace('<',r'\u003c')
-    js = read('src/game.js').replace('/*@@GLADE@@*/',read('src/glade.js')+'\n'+read('src/festival.js')).replace('/*@@JOURNAL@@*/',read('src/journal.js')).replace('/*@@REWARDS@@*/',read('src/rewards.js')).replace('/*@@MUSIC@@*/',read('src/music.js')).replace('/*@@PARTY@@*/',read('src/party.js')).replace('/*@@CROWD@@*/',read('src/crowd.js')+'\n'+read('src/extras.js')+'\n'+read('src/booths.js')+'\n'+read('src/lawn.js')+'\n'+read('src/annex.js'))
+    js = read('src/game.js').replace('/*@@GLADE@@*/',read('src/glade.js')+'\n'+read('src/festival.js')).replace('/*@@JOURNAL@@*/',read('src/journal.js')).replace('/*@@REWARDS@@*/',read('src/rewards.js')).replace('/*@@MUSIC@@*/',read('src/music.js')).replace('/*@@PARTY@@*/',read('src/party.js')).replace('/*@@CROWD@@*/',read('src/crowd.js')+'\n'+read('src/extras.js')+'\n'+read('src/booths.js')+'\n'+read('src/lawn.js')+'\n'+read('src/annex.js')+'\n'+read('src/stampboard.js'))
     if js.count('/*@@QUIZ@@*/[]') != 1:
         raise ValueError('Missing quiz marker')
     js = js.replace('/*@@QUIZ@@*/[]', data)

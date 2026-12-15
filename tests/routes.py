@@ -12,7 +12,7 @@ with sync_playwright() as q:
 
  t.tap('text=양 갈래');t.tap('#play');assert t.locator('#guide').is_visible();t.tap('#enter')
  print(t.evaluate("""()=>{
- window.requestAnimationFrame=()=>{};r.render=()=>{};starsQuiz.forEach(k=>got.add(k));let seq=[];
+ window.requestAnimationFrame=()=>{};r.render=()=>{};starsQuiz.forEach(k=>got.add(k));stamps.forEach(k=>seals.add(k));let seq=[];
  function check(k){seq.push(idx);if(idx!==k)throw Error(seq+' expected '+k)}
  function walk(key,k){let old=idx;keys={[key]:true};for(let i=0;i<135&&idx===old;i++)frame(last+40);keys={};check(k)}
  function go(id,x,k){build(id);p.set(x,0,1.2);walk('KeyW',k)}

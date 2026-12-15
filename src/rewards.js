@@ -5,7 +5,7 @@ function ask(review=-1,again=false){
  if(task.open&&!again)return
  practice=review>=0
  if(!practice&&!star.visible)return
- task.classList.remove("complete")
+ task.classList.remove("complete");task.querySelectorAll('.stampSlot').forEach(e=>e.remove())
  clear()
  const special=practice||missions.has(idx)
  const pool=quiz.map((q,i)=>q.room===idx?i:-1).filter(i=>i>=0)
@@ -40,6 +40,7 @@ function ask(review=-1,again=false){
    $('question').textContent=special?'수정 도장 획득　'+seals.size+' / 8':'별빛 획득　'+got.size+' / 33'
    $('response').textContent='정답 · '+q.answer+'\n'+q.explanation
    $('back').textContent='계속하기'
+   if(special){const slot=document.createElement('div');slot.className='stampSlot';slot.append(stampBoard(idx));if(complete())slot.append(giftBox());$('answers').before(slot);sfx('stamp')}
    if(special&&seals.size===8){$('answers').append(button(complete()?'북극성 엔딩 보기':'도장 완성 · 인증서 보기',()=>{if(complete()){task.close();finale()}else certificate()}));$('back').textContent='나중에 수첩에서 보기'}
    task.scrollTop=0
   })
@@ -57,7 +58,7 @@ task.onclose=()=>{
 }
 function certificate(){
  if(seals.size!==8)return
- clear()
+ clear();task.querySelectorAll('.stampSlot').forEach(e=>e.remove())
  const c=document.createElement('canvas');c.width=900;c.height=1200
  const g=c.getContext('2d'),grad=g.createRadialGradient(450,380,20,450,440,830)
  grad.addColorStop(0,'#275948');grad.addColorStop(.7,'#0d3029');grad.addColorStop(1,'#031817')
@@ -76,12 +77,12 @@ function certificate(){
  line('제33회 한일 늘푸름제',347,34);line('축제 탐험가 인증서',458,76)
  line(person(),585,54,'#fff8db');line('여덟 개의 마법 수정을 찾아',684,32);line('늘푸른 숲에 지혜의 빛을 되돌렸습니다.',736,32)
  for(let i=0;i<8;i++)rose(g,170+i*80,825,29)
- line(got.size===33?'별빛  33 / 33　·　수정 도장  8 / 8':'수정 도장  8 / 8',915,30);line(stampDate||today(),1010,28);line('김해한일여자고등학교',1090,34)
+ line(got.size===33?'별빛  33 / 33　·　수정 도장  8 / 8':'수정 도장  8 / 8',915,30);line(got.size===33&&doneAt?'완료 시각　'+doneAt:stampDate||today(),1010,got.size===33&&doneAt?30:28);line('김해한일여자고등학교',1090,34)
  const img=new Image();img.id='certImg';img.alt=person()+' 축제 탐험가 인증서';img.src=c.toDataURL()
  const link=document.createElement('a');link.href=img.src;link.download='Hanil33-'+($('nick').value||'forest')+'.png';link.textContent='인증서 이미지 저장 ↓'
  task.classList.toggle('complete',got.size===33)
  $('typeLabel').textContent=got.size===33?'✦ 북극성이 숲을 밝혔어요 ✦':'✦　여덟 개의 수정 도장 완성　✦';$('question').textContent='';$('tip').hidden=true
- $('response').textContent='저장 버튼이 작동하지 않으면 이미지를 길게 눌러 보세요.'
+ $('response').textContent='저장 버튼이 작동하지 않으면 이미지를 길게 눌러 보세요.'+(got.size===33?'\n\n'+giftNote:'')
  $('answers').replaceChildren(img,link);$('back').textContent='탐험 계속하기'
  if(!task.open)task.showModal()
  task.scrollTop=0

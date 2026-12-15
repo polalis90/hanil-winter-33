@@ -24,7 +24,7 @@ with sync_playwright() as q:
  t.screenshot(path='/tmp/question.png')
  t.reload()
  t.tap('#newStart');t.tap('#cancelErase');t.tap('#resume')
- assert t.evaluate("idx===33&&$('nick').value==='01234'&&visited.has(0)&&visited.has(33)")
+ assert t.evaluate("idx===stamps[0]&&idx===75&&$('nick').value==='01234'&&visited.has(0)&&visited.has(75)")
  t.evaluate("p.set(star.position.x,0,star.position.z)")
  t.wait_for_selector('#task[open]')
  assert t.inner_text('#question')==question
@@ -65,7 +65,7 @@ with sync_playwright() as q:
  with t.expect_download() as download:t.tap('#answers a')
  assert download.value.path().read_bytes()[:4]==b'\x89PNG'
  t.reload();t.tap('#resume')
- assert t.evaluate("got.size===33&&seals.size===8&&idx===74&&visited.size===locations.length")
+ assert t.evaluate("got.size===33&&seals.size===8&&idx===stamps[7]&&doneAt.includes(':')&&visited.size===locations.length")
  t.tap('#score');t.tap('#getCert');t.wait_for_selector('#certImg')
  t.tap('#back');t.tap('#menu');t.tap('#restart');t.tap('#eraseNow')
  t.wait_for_selector('#play',state='visible')

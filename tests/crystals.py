@@ -12,7 +12,7 @@ with sync_playwright() as q:
 
  t.set_default_timeout(14000)
  t.tap('#play');t.tap('#enter')
- for id in [33,34,35,36,37,72,73,74]:
+ for id in t.evaluate('stamps'):
   t.evaluate(f'build({id});cam.updateMatrixWorld()')
   t.wait_for_timeout(300)
   x,y=t.evaluate("""()=>{const v=star.getWorldPosition(new T.Vector3()).project(cam);return [(1+v.x)*innerWidth/2,(1-v.y)*innerHeight/2]}""")

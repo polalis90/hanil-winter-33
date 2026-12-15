@@ -16,7 +16,7 @@ with sync_playwright() as q:
   for(const [hall,z,room,key] of [[41,2,75,'ArrowLeft'],[41,-3,76,'ArrowLeft'],[2,-4,77,'ArrowRight']]){
    build(hall);p.set(0,0,z);yaw=0;walk(key)
    if(idx!==room)throw Error('enter '+hall+'->'+room+' got '+idx)
-   if(star.visible)throw Error('star in '+room)
+   if(star.visible&&!missions.has(room))throw Error('star in '+room)
    leave();if(idx!==hall||Math.abs(p.z-z)>.01)throw Error('leave '+room+' -> '+idx+' z '+p.z)
    seq.push(room)
    // 뒤쪽 노란 발판으로도 나갈 수 있다

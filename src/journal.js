@@ -1,26 +1,34 @@
 const starsQuiz=[...new Set(quiz.filter(q=>q.room<33).map(q=>q.room))]
-const stamps=[...new Set(quiz.filter(q=>q.room>=33).map(q=>q.room))]
+// 수정 도장 8곳: 1층 행정실·산학협력실, 2층 교무실, 3층 1-4·3-1, 4층 2-8·학생 쉼터, 5층 아트홀 입구(층 순서)
+const stampOrder=[75,77,42,49,55,71,72,35],stampSet=new Set(quiz.filter(q=>q.room>=33).map(q=>q.room))
+const stamps=stampOrder.filter(r=>stampSet.has(r))
+// 예전 저장(4·5층 도장)의 장소 번호를 새 장소로 옮긴다
+const stampMove={33:49,34:71,36:55,37:75,73:77,74:42}
 const missions=new Set(stamps)
 const visited=new Set(),seals=new Set(),picks={}
 let original=star.geometry,gem=new T.OctahedronGeometry(.62),skippedRoom=-1
-let stampDate='',canWrite=true,saveTime='',pendingEnd=false,saveEnabled=false
+let stampDate='',doneAt='',legacyDone=false,canWrite=true,saveTime='',pendingEnd=false,saveEnabled=false
 const key='hanil33-main-v1',book=$('journal'),task=$('task')
 const floors=[
  [0],[1,41,75,76,2,77,3,4,5,6,7,8,9],[10,42,59,...lower,44,45,46,78,11],
  [12,...juniors,54,...seniors,14,15,16,17],[18,...year2,72,73,74,19,20,21,22,23,24,25,26,27,28],
- [29,30,31,32,...stamps.filter(id=>id<38)],[79,80,81]]
+ [29,30,31,32,33,34,35,36,37],[79,80,81]]
 const locations=floors.flat()
 const floorOf=id=>id>=79?(id===81?2:1):floors.findIndex(v=>v.includes(id))
 const floorName=id=>(id>=79?'별관 ':'')+floorOf(id)+'층'
 const solved=id=>missions.has(id)?seals.has(id):got.has(id)
 const person=()=>'탐험가'+($('nick').value?' '+$('nick').value:'')
+function fullTime(){
+ return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date())
+}
 function today(){
  return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric'}).format(new Date())
 }
 function save(){
  if(!saveEnabled||!entered)return
+ if(!doneAt&&!legacyDone&&complete())doneAt=fullTime()
  try{
-  const data={scriptPath,collection,answered:[...answered],loot,costume,endingSeen,stars:[...got],seals:[...seals],visited:[...visited],picks,stampDate,room:idx,
+  const data={scriptPath,collection,answered:[...answered],loot,costume,endingSeen,stars:[...got],seals:[...seals],visited:[...visited],picks,stampDate,doneAt,room:idx,
    choice,nick:$('nick').value,at:Date.now(),stairFrom,gaonOrigin}
   localStorage.setItem(key,JSON.stringify(data));canWrite=true
   saveTime=new Date(data.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})
@@ -60,11 +68,12 @@ function initSave(){
  const restore=()=>{
   restoreScript(d)
   for(let k of d.stars)if(Number.isInteger(k)&&k>=0&&k<33)got.add(k)
-  for(let k of d.seals)if(missions.has(k))seals.add(k)
+  for(let k of d.seals){k=stampMove[k]??k;if(missions.has(k))seals.add(k)}
   for(let k of d.visited)if(locations.includes(k))visited.add(k)
   for(const k of Array.isArray(d.answered)?d.answered:[])if(Number.isInteger(k)&&missions.has(quiz[k]?.room))answered.add(k)
-  for(const m of quiz)if(quiz[d.picks?.[m.room]]?.room===m.room)picks[m.room]=d.picks[m.room]
+  for(const [r,v] of Object.entries(d.picks&&typeof d.picks==='object'?d.picks:{})){const nr=stampMove[r]??+r;if(Number.isInteger(v)&&quiz[v]?.room===nr)picks[nr]=v}
   stampDate=typeof d.stampDate==='string'?d.stampDate.slice(0,30):''
+  doneAt=typeof d.doneAt==='string'?d.doneAt.slice(0,40):'';legacyDone=!doneAt&&complete()
   stairFrom=d.stairFrom===5?5:1;gaonOrigin=d.gaonOrigin===12?12:14
   choice.forEach((_,j)=>{const v=d.choice?.[j];if(Number.isInteger(v)&&v>=0&&v<sets[j].length-1)choice[j]=v})
   $('nick').value=/^\d{5}$/.test(d.nick)?d.nick:''
@@ -119,6 +128,7 @@ function openBook(){
  $('nextQuest').textContent=next===undefined?'모든 임무 완료 · 인증서 보기':'다음 목표　'+names[next]+' →'
  $('nextQuest').onclick=()=>{book.close();if(next===undefined)certificate();else travel(next)}
  $('getCert').hidden=seals.size!==8;$('seeStars').hidden=got.size!==33
+ $('stampBoardBook').replaceChildren(stampBoard(),giftBox())
  $('forestEnd').hidden=!complete();book.showModal();book.scrollTop=0
 }
 $('forestEnd').onclick=()=>{book.close();finale()}

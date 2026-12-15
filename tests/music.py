@@ -18,7 +18,7 @@ with sync_playwright() as q:
  t.tap('#guide [data-toggle]');assert t.evaluate('volume===0')
  t.tap('#guide [data-toggle]');assert t.evaluate('volume===32')
  t.tap('#enter');t.tap('#music');assert t.evaluate('volume===0')
- t.tap('#music');t.evaluate("build(33);ask()")
+ t.tap('#music');t.evaluate("build(stamps[0]);ask()")
  t.wait_for_timeout(450)
  assert t.evaluate('musicGain.gain.value<.1')
  t.tap('#back')

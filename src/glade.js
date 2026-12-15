@@ -266,7 +266,7 @@ function photoZone(){
 function finale(){
  if(!complete())return
  endingSeen=true;save();bell()
- fx_panel('end','별빛 33개와 여덟 개의 도장',person()+'님이 걸어온 길을 따라 잠들었던 나무가 눈을 떠요. 이제 다음 탐험가에게 길을 비춰 주세요.')
+ fx_panel('end','별빛 33개와 여덟 개의 도장',person()+'님이 걸어온 길을 따라 잠들었던 나무가 눈을 떠요. 이제 다음 탐험가에게 길을 비춰 주세요.'+(doneAt?'\n완료 시각 '+doneAt:'')+'\n\n'+giftNote)
  fx_action('탐험가 인증서 저장하기',()=>{shut();certificate()},'gold')
  fx_action('다시 보기',finale);fx_action('기념사진',photoZone)
 }

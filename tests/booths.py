@@ -12,7 +12,7 @@ with sync_playwright() as q:
  t.goto(GAME);t.tap('#play');t.tap('#enter')
  res=t.evaluate("""()=>{window.requestAnimationFrame=()=>{};r.render=()=>{};const out={}
   const ids=Object.keys(booths).map(Number)
-  for(const i of ids){build(i)
+  stamps.forEach(k=>seals.add(k));for(const i of ids){build(i)
    const signs=world.children.filter(m=>!m.isInstancedMesh&&m.material.map&&m.material.transparent).length
    const desks=walls.filter(([u,v,l,m])=>Math.abs(l-(1+.29))<.02&&Math.abs(m-(.75+.29))<.02).length
    // 사람(선생님 등)은 비키고, 가운데 통로로 앞까지 걸어가고, 돌아와 뒤쪽 출구로 나간다
