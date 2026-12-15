@@ -10,7 +10,7 @@ with sync_playwright() as q:
  t.goto(GAME);t.tap('#play');t.tap('#enter')
  r=t.evaluate("""()=>{window.requestAnimationFrame=()=>{};r.render=()=>{};build(0);crowd.clear();crowdSpots.length=0
   const walk=(key,n)=>{keys={[key]:true};for(let k=0;k<n&&idx===0;k++)frame(last+40);keys={}}
-  p.set(8,0,6);yaw=0;walk('ArrowRight',140);const east=p.x
+  p.set(8,0,0);yaw=0;walk('ArrowRight',140);const east=p.x
   p.set(-8,0,6);yaw=0;walk('ArrowLeft',140);const west=p.x
   p.set(8,0,10);yaw=0;walk('ArrowDown',140);const south=p.z
   // 원형 쉼터 벤치와 가로수 길 벤치에 앉기

@@ -82,6 +82,9 @@ const animalTalk={
  deer:['숲의 길은 모두 북극성으로 이어져 있대','반딧불을 따라 걸으면 마음이 편해져','천천히 둘러봐. 덩굴 사이에도 볼거리가 많아','이 광장에서 모험이 시작되는 거야','바람에서 꽃 냄새가 나','뿔에 반딧불이 앉았다 갔어','별빛을 모으면 숲이 너에게 고마워할 거야','조용히 귀 기울이면 나무가 속삭여']
 }
 const roomTalk=[
+ [[79],['오늘 급식 메뉴 뭔지 봤어?','줄 서서 배식 받고 자리에 앉자','초록 의자랑 주황 의자 중에 어디 앉을래?']],
+ [[80],['쉬는 시간엔 CU가 제일 붐벼','1+1 행사 있나 보자!','창가 자리에서 컵라면 먹으면 꿀맛']],
+ [[81],['무대 풍선 아트 진짜 예쁘다!','공연 시작 전에 앞자리 맡자','데이지 꽃 풍선 사진 찍어 줄래?']],
  [[0],['잔디광장 바람이 상쾌하다!','중앙현관으로 들어가면 학교 안 모험이 시작돼','여기 등불은 밤에 더 예뻐']],
  [[1,2,4,41],['여기서 여러 길로 갈라져. 표지판을 잘 봐','처음 온 곳이면 미니맵부터 확인!']],
  [[3],['도서관에서는 발소리도 살금살금','읽고 싶은 책 한 권쯤 찾아봐','책장 사이에도 별빛이 숨어 있을지 몰라']],
@@ -175,6 +178,10 @@ function seats(i){
  if(i===77)for(const z of [-6.3,-2.3,1.7])out.push([-4.25,z,Math.PI/2,false,'read',.5,.85])
  // 카페 부스: 몇 자리에 손님이 앉아 있다
  if(booths[i]?.cafe&&boothChairs[i])boothChairs[i].forEach(([x,z,a],k)=>{if(k%7===3)out.push([x,z,a,false,'',.53,.9])})
+ // 별관: 급식소 식탁에 앉은 학생, 편의점 계산대 직원, 대강당 관람석 관객
+ if(i===79)for(const s of [-1,1])for(const z of [-4.4,-.8,2.8,6.2])for(const d of [-1,1])for(let k=0;k<4;k++)if((k*3+z*2+d+s*5+40)%7<2)out.push([s*5.6-2.25+k*1.5,z+d*.95,d>0?0:Math.PI,false,'',.5,.74])
+ if(i===80)out.push([4.9,4.6,-Math.PI/2,true,'type',.62,1.1])
+ if(i===81)for(const z of [-3.6,-2,-.4,1.2,2.8])for(const s of [-1,1])for(let k=0;k<8;k++)if((k*5+z*3+s*2+60)%6<1)out.push([s*(2+k*.9),z,0,false,'',.53,.2])
  return out
 }
 // 침상 목록 [x, z, 매트리스 윗면 높이, 머리 방향(라디안)]. game.js의 실습실·보건실 침상 좌표와 같다.
@@ -183,7 +190,7 @@ const beds={
  11:[[-4,-5,.86,Math.PI/2],[-4,-2,.86,Math.PI/2],[-4,1,.86,Math.PI/2],[-4,4,.86,Math.PI/2]],
  45:[[-3,-4,1.09,0],[-3,0,1.09,0],[-3,4,1.09,0]]
 }
-const teacherRooms=new Set([75,77,78,3,6,7,8,11,13,19,21,25,26,27,28,30,32,34,36,37,42,44,45,46,...juniors,...seniors,...year2,...lower])
+const teacherRooms=new Set([79,75,77,78,3,6,7,8,11,13,19,21,25,26,27,28,30,32,34,36,37,42,44,45,46,...juniors,...seniors,...year2,...lower])
 const gownRooms=new Set([6,7,8,11,45,78])
 function npcLines(kind,trait=0){
  const roomStar=star.visible,crystal=missions.has(idx),left=33-got.size
@@ -225,7 +232,7 @@ function populate(i){
  crowd.children.forEach(m=>{m.dispose();m.material.dispose()});crowd.clear();crowdSpots=[]
  let sd=(i*7919+33)%2147483647||1;const rand=()=>(sd=sd*16807%2147483647)/2147483647
  const classroom=[...juniors,...seniors,...year2,...lower].includes(i),hall=!!doors[i]||i===54||i===59,narrow=[2,5,9,16,22,24,31,41].includes(i)
- const count=i===0?9:hall?4:narrow?1:i===76?0:i===42||i===75?1:2+(rand()<.5?1:0)
+ const count=i===81?4:i===0?9:hall?4:narrow?1:i===76?0:i===42||i===75?1:2+(rand()<.5?1:0)
  const gates=hall?[...(doors[i]||[]).map(([x])=>x),...(rear[i]||[]).map(([x])=>x),...(flights[i]||[]).map(([x])=>x),...(i===54||i===59?hallRooms(i).map((_,j,a)=>(j-(a.length-1)/2)*5):[])]:(flights[i]||[]).map(([x])=>x)
  const zLo=i===0?-3:hall?.4:-1.1,zHi=i===0?20:hall?5.6:6.7,xMax=i===0?16:narrow?w-.72:w-1.05
  const free=(x,z)=>walls.every(([u,v,l,m])=>Math.abs(x-u)>l+.3||Math.abs(z-v)>m+.3)

@@ -8,9 +8,10 @@ const key='hanil33-main-v1',book=$('journal'),task=$('task')
 const floors=[
  [0],[1,41,75,76,2,77,3,4,5,6,7,8,9],[10,42,59,...lower,44,45,46,78,11],
  [12,...juniors,54,...seniors,14,15,16,17],[18,...year2,72,73,74,19,20,21,22,23,24,25,26,27,28],
- [29,30,31,32,...stamps.filter(id=>id<38)]]
+ [29,30,31,32,...stamps.filter(id=>id<38)],[79,80,81]]
 const locations=floors.flat()
-const floorOf=id=>floors.findIndex(v=>v.includes(id))
+const floorOf=id=>id>=79?(id===81?2:1):floors.findIndex(v=>v.includes(id))
+const floorName=id=>(id>=79?'별관 ':'')+floorOf(id)+'층'
 const solved=id=>missions.has(id)?seals.has(id):got.has(id)
 const person=()=>'탐험가'+($('nick').value?' '+$('nick').value:'')
 function today(){
@@ -132,11 +133,11 @@ function menu(){
  clear()
  const list=$('list');list.replaceChildren()
  $('title').textContent='모험 지도'
- $('location').textContent=(idx?floorOf(idx)+'층 · ':'')+names[idx]+'　'+visited.size+'/'+locations.length+'곳 방문'
+ $('location').textContent=(idx?floorName(idx)+' · ':'')+names[idx]+'　'+visited.size+'/'+locations.length+'곳 방문'
  drawMap($('largeMap'))
  for(const [n,rooms] of floors.entries()){
   const title=document.createElement('h4')
-  title.textContent=(n?n+'층':'야외')+'　'+rooms.filter(k=>visited.has(k)).length+'/'+rooms.length
+  title.textContent=(n===6?'별관 (급식소 · CU · 대강당)':n?n+'층':'야외')+'　'+rooms.filter(k=>visited.has(k)).length+'/'+rooms.length
   list.append(title)
   for(const k of rooms){
    const el=button((k===idx?'● ':visited.has(k)?'✓ ':'○ ')+names[k]+(k<33?(got.has(k)?' ★':starsQuiz.includes(k)?' ？':' ☆'):missions.has(k)?(seals.has(k)?' ◆':' ◇'):''),()=>travel(k))

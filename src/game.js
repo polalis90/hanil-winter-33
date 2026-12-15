@@ -2,7 +2,7 @@ const T=THREE,$=id=>document.getElementById(id),r=new T.WebGLRenderer({antialias
 document.body.append(r.domElement);scene.background=new T.Color(0xa3dafa);scene.add(world,hero,new T.HemisphereLight(0xfffaff,0xffecdc,2.1))
 let sun=new T.DirectionalLight(0xfff4dd,1.75);sun.position.set(-6,10,5);scene.add(sun)
 onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?76:60;cam.updateProjectionMatrix();r.setPixelRatio(Math.min(1.25,devicePixelRatio));r.setSize(innerWidth,innerHeight)};onresize()
-const names=['잔디광장','중앙현관','취업지원·산학협력실 복도','글빛누리 도서관','보건간호과 입구','간호실습실 복도','기초간호실습실 Ⅰ','기초간호실습실 Ⅱ','종합간호실습실','1·2층 연결계단','2층 복도','NCS 요양지원실습실','3층 중앙복도 · 1학년','1-1 교실','다온 학생라운지','가온 입구','가온 창가 복도','가온 스터디카페','4층 중앙복도 · 2학년','4층 PBL실','피트니스센터 입구','피트니스센터','라온 입구','라온 학생라운지','영상크리에이터과 복도','영상편집실 Ⅱ · 부스','방송스튜디오','영상크리에이터실','영상편집실 2 · 편집 교실','5층 중앙복도','무한공방','음악실 입구','음악실','꿈뜰리에 입구','꿈뜰리에','아트홀 입구','아트홀 · 미술실','금융실무실',null,null,null,'행정실·교장실 복도','교무실','1학년 교실 복도','평가실','보건실','위클래스','1-2 교실','1-3 교실','1-4 교실','1-5 교실','1-6 교실','1-7 교실','1-8 교실','3층 3학년 1~4반 · 학생 쉼터','3-1 교실','3-2 교실','3-3 교실','3-4 교실','2층 3학년 5~8반 복도','3-5 교실','3-6 교실','3-7 교실','3-8 교실','2-1 교실','2-2 교실','2-3 교실','2-4 교실','2-5 교실','2-6 교실','2-7 교실','2-8 교실','4층 학생 쉼터','진로실','정보실','행정실','교장실','산학협력실','보건의료행정실'],blue=0x164999,white=0xfffdfa,wood=0xb17b52,ink=0x243350,glass=0x98d8ed,pink=0xe6337e,red=0x99283a,teal=0x18c0b0,got=new Set()
+const names=['잔디광장','중앙현관','취업지원·산학협력실 복도','글빛누리 도서관','보건간호과 입구','간호실습실 복도','기초간호실습실 Ⅰ','기초간호실습실 Ⅱ','종합간호실습실','1·2층 연결계단','2층 복도','NCS 요양지원실습실','3층 중앙복도 · 1학년','1-1 교실','다온 학생라운지','가온 입구','가온 창가 복도','가온 스터디카페','4층 중앙복도 · 2학년','4층 PBL실','피트니스센터 입구','피트니스센터','라온 입구','라온 학생라운지','영상크리에이터과 복도','영상편집실 Ⅱ · 부스','방송스튜디오','영상크리에이터실','영상편집실 2 · 편집 교실','5층 중앙복도','무한공방','음악실 입구','음악실','꿈뜰리에 입구','꿈뜰리에','아트홀 입구','아트홀 · 미술실','금융실무실',null,null,null,'행정실·교장실 복도','교무실','1학년 교실 복도','평가실','보건실','위클래스','1-2 교실','1-3 교실','1-4 교실','1-5 교실','1-6 교실','1-7 교실','1-8 교실','3층 3학년 1~4반 · 학생 쉼터','3-1 교실','3-2 교실','3-3 교실','3-4 교실','2층 3학년 5~8반 복도','3-5 교실','3-6 교실','3-7 교실','3-8 교실','2-1 교실','2-2 교실','2-3 교실','2-4 교실','2-5 교실','2-6 교실','2-7 교실','2-8 교실','4층 학생 쉼터','진로실','정보실','행정실','교장실','산학협력실','보건의료행정실','별관 급식소','CU 편의점','2층 대강당'],blue=0x164999,white=0xfffdfa,wood=0xb17b52,ink=0x243350,glass=0x98d8ed,pink=0xe6337e,red=0x99283a,teal=0x18c0b0,got=new Set()
 let boxes=[],walls=[],idx=0,w,yaw=0,tilt=.29,dy=0,h=0,time=0,keys={},jx=0,jz=0,drag,star,goal,ground=0
 function B(x,y,z,a,b,c,color,rot=0){boxes.push([x,y,z,a,b,c,color,rot])}
 function block(x,z,a,c){walls.push([x,z,a/2+.29,c/2+.29])}
@@ -45,7 +45,7 @@ function textile(x,y,z,size,flat,col,angle=0){
  obj.position.set(x,y,z);if(flat)obj.rotation.x=-Math.PI/2;else obj.rotation.y=angle;world.add(obj)
 }
 function enchanted(i){
- sparks.visible=!!i;if(!i)return
+ sparks.visible=!!i;if(!i||i>=79)return
  const hall=!!doors[i]||[43,54,59].includes(i),classroom=juniors.includes(i)||seniors.includes(i)||lower.includes(i)||year2.includes(i)
  const color=i===59||lower.includes(i)||year2.includes(i)?0x233b65:i===54||seniors.includes(i)?0x423053:i===10||i===42?0x123e46:0x134135
  const cloth='#'+color.toString(16),gold=0xdfb256
@@ -393,7 +393,7 @@ function corridorMove(){
 let sideHint=false
 let stairFrom=1
 const nextRoom=n=>({11:10,17:12,28:18,5:9,6:5,7:5,1:9,41:2,3:2,8:5,37:29})[n]??n+1
-const previous=n=>year2.includes(n)?18:juniors.includes(n)?12:n===54?12:n===59?42:lower.includes(n)?59:seniors.includes(n)?54:n===15?gaonOrigin:({1:0,41:1,2:41,4:1,6:5,7:5,8:5,9:stairFrom,10:stairFrom,12:10,14:12,18:12,20:18,22:18,24:72,27:72,29:18,31:29,33:29,35:29,37:29,72:18,73:72,74:72,42:10,43:12,44:10,45:10,46:10,75:41,76:41,77:2,78:10})[n]??n-1
+const previous=n=>year2.includes(n)?18:juniors.includes(n)?12:n===54?12:n===59?42:lower.includes(n)?59:seniors.includes(n)?54:n===15?gaonOrigin:({1:0,41:1,2:41,4:1,6:5,7:5,8:5,9:stairFrom,10:stairFrom,12:10,14:12,18:12,20:18,22:18,24:72,27:72,29:18,31:29,33:29,35:29,37:29,72:18,73:72,74:72,42:10,43:12,44:10,45:10,46:10,75:41,76:41,77:2,78:10,79:0,80:0,81:0})[n]??n-1
 // 옆문으로 들어가는 사무실: [문 z좌표, 방 번호]. 행정실·교장실(왼쪽), 산학협력실(오른쪽)
 const sideRooms={41:[[2,75],[-3,76]],2:[[-4,77]]}
 function leave(reverse=true){
@@ -409,6 +409,7 @@ function leave(reverse=true){
  else if(idx===1){p.set(0,0,2);yaw=0}
  else if(idx===5&&old>=6&&old<=8){p.set(.8,0,labDoors[old-6]);yaw=0}
  else if(sideRooms[idx]&&sideRooms[idx].some(([,id])=>id===old)){const [z]=sideRooms[idx].find(([,id])=>id===old);p.set(idx===41?-.8:.8,0,z);yaw=0}
+ else if(!idx&&old>=79){p.set(27.4,0,annexDoorZ[old]);yaw=Math.PI/2}
  else if(idx===5&&old===9){p.set(0,0,-6);yaw=reverse?Math.PI:0}
  else {p.set(0,0,idx?-3:-4);yaw=reverse?Math.PI:0}
  hero.rotation.y=yaw
@@ -455,7 +456,7 @@ setPals([])
 if(party)badge.textContent=party+' · 친구 찾는 중'
 space=i?1.28:1.16
 world.scale.set(space,1,space);treasures.scale.set(space,1,space);star.scale.set(1/space,1,1/space);forest.scale.set(space,1,space)
-world.children.forEach(m=>{if(m.isInstancedMesh)m.dispose();else{m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}});world.clear();forest.visible=!i;scene.background.set(i?skyNow():0x142e39);if(entered)sfx('door');scene.fog=i?null:new T.FogExp2(0x103126,.025);sun.intensity=i?1.75:1.1;boxes=[];walls=[];if(sitAt)standUp();seatSpots=[];idx=i;arrived(i);w=i===10?23:i===0?30:[2,5,9,16,22,24,31,41].includes(i)?3.25:6.5
+world.children.forEach(m=>{if(m.isInstancedMesh)m.dispose();else{m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}});world.clear();forest.visible=!i;scene.background.set(i?skyNow():0x142e39);if(entered)sfx('door');scene.fog=i?null:new T.FogExp2(0x103126,.025);sun.intensity=i?1.75:1.1;boxes=[];walls=[];if(sitAt)standUp();seatSpots=[];idx=i;arrived(i);w=i===10?23:i===0?30:i===79?10:i===81?11:i===80?6:[2,5,9,16,22,24,31,41].includes(i)?3.25:6.5
 p.set(0,0,i?4:11);yaw=h=dy=0;tilt=i?.28:.12;hero.rotation.y=0;const crystal=missions.has(i)
 star.geometry=crystal?gem:original
 star.material.color.set(crystal?0x49eaff:0xffba00)
@@ -677,6 +678,7 @@ B(s*3,4.84,-3,2.9,.21,1.3,white)}
 label('●   ON AIR',0,4.38,-8,3,'#ba1439');B(0,5,0,12,.2,19,dark)}
 }
 
+if(i>=79)annexRoom(i)
 grove(i,top)
 
 if(!stair&&i!==12&&i!==13&&i<=42&&i!==3&&![6,7,8].includes(i)){B(0,1.62+top,-8.95,3.82,3.3,.51,frame);B(0,1.49+top,-8.64,3.43,3,.2,0x5daabb);B(0,1.5+top,-8.51,.07,3,.05,white)
@@ -686,7 +688,7 @@ B(0,top+.024,-7.8,3.7,.04,1.45,teal)
 const quiz=/*@@QUIZ@@*/[]
 /*@@JOURNAL@@*/
 /*@@REWARDS@@*/
-function update(){let bonus=missions.has(idx);$('score').textContent='★ '+got.size+'/33  ◆ '+seals.size+'/8';$('hint').textContent=star.visible&&starsQuiz.includes(idx)?'금빛 별에 다가가 일반 퀴즈를 풀어요':bonus?(star.visible?'파란 수정을 누르거나 가까이 가세요':'도장 획득 · 지도에서 다음 미션 찾기'):doors[idx]?floorGuide[idx]:idx===73||idx===74?'나가기 · 4층 학생 쉼터':(juniors.includes(idx)||seniors.includes(idx)||lower.includes(idx)||year2.includes(idx))?'나가기 · 교실 복도로 돌아가기':idx===3?'계단 · 2층 3학년 5~8반　노란 발판 · 1층 복도':idx===42?'↑ 반대편 문으로 나가면 3학년 5~8반':idx===41?'← 왼쪽 금빛 문 · 행정실 · 교장실':idx===2&&!star.visible?'오른쪽 금빛 문 · 산학협력실 →':idx===75?'민원 창구 뒤에서 직원분들이 일하고 있어요 · 나가기는 뒤쪽':idx===76?'교장실 · 소파 옆으로 걸어 둘러보세요 · 나가기는 뒤쪽':idx===77?'왼쪽은 조용한 독서 공간 · 나가기는 뒤쪽':idx===78?'보건의료행정실 · 상담 창구와 피부 관리 공간':idx>=42?'나가기 · 2층 복도로 돌아가기':idx===1?'← 행정실·교장실·도서관 가는 길　↑ 계단　간호과 →':[3,6,7,8].includes(idx)&&!star.visible?'뒤쪽 노란 발판으로 돌아가세요':!star.visible?('민트색 발판  ·  '+names[nextRoom(idx)]):bonus?'파란 수정을 누르거나 가까이 가세요':star.position.x>1?'오른쪽 별빛을 모으세요':star.position.x< -1?'왼쪽 별빛을 모으세요':'↑ 길게 눌러 별빛을 모으세요'}
+function update(){let bonus=missions.has(idx);$('score').textContent='★ '+got.size+'/33  ◆ '+seals.size+'/8';$('hint').textContent=star.visible&&starsQuiz.includes(idx)?'금빛 별에 다가가 일반 퀴즈를 풀어요':bonus?(star.visible?'파란 수정을 누르거나 가까이 가세요':'도장 획득 · 지도에서 다음 미션 찾기'):doors[idx]?floorGuide[idx]:idx>=79?(idx===81?'풍선 무대 앞 의자에 앉아 보세요 · 나가기는 뒤쪽':idx===79?'식탁 의자에 앉아 보세요 · 나가기는 뒤쪽':'창가 자리에 앉아 보세요 · 나가기는 뒤쪽'):idx===73||idx===74?'나가기 · 4층 학생 쉼터':(juniors.includes(idx)||seniors.includes(idx)||lower.includes(idx)||year2.includes(idx))?'나가기 · 교실 복도로 돌아가기':idx===3?'계단 · 2층 3학년 5~8반　노란 발판 · 1층 복도':idx===42?'↑ 반대편 문으로 나가면 3학년 5~8반':idx===41?'← 왼쪽 금빛 문 · 행정실 · 교장실':idx===2&&!star.visible?'오른쪽 금빛 문 · 산학협력실 →':idx===75?'민원 창구 뒤에서 직원분들이 일하고 있어요 · 나가기는 뒤쪽':idx===76?'교장실 · 소파 옆으로 걸어 둘러보세요 · 나가기는 뒤쪽':idx===77?'왼쪽은 조용한 독서 공간 · 나가기는 뒤쪽':idx===78?'보건의료행정실 · 상담 창구와 피부 관리 공간':idx>=42?'나가기 · 2층 복도로 돌아가기':idx===1?'← 행정실·교장실·도서관 가는 길　↑ 계단　간호과 →':[3,6,7,8].includes(idx)&&!star.visible?'뒤쪽 노란 발판으로 돌아가세요':!star.visible?('민트색 발판  ·  '+names[nextRoom(idx)]):bonus?'파란 수정을 누르거나 가까이 가세요':star.position.x>1?'오른쪽 별빛을 모으세요':star.position.x< -1?'왼쪽 별빛을 모으세요':'↑ 길게 눌러 별빛을 모으세요'}
 const pad=$('pad'),cv=r.domElement,modal=$('modal')
 function clear(){keys={};jx=jz=0;drag=null;$('stick').style.transform=''}
 $('reset').onclick=()=>{yaw=0;tilt=idx?.28:.12}
@@ -752,6 +754,7 @@ if(doors[idx]){corridorMove();return renderHall()}
 if(idx===43||idx===54||idx===59){schoolMove();return renderHall()}
 if(idx&&p.z>7.08&&Math.abs(p.x)<2){leave(Math.cos(yaw)<0);return}
 if(idx===1&&Math.abs(p.x)>4.98&&p.z>=-2&&p.z<=6){clear();build(p.x<0?41:4);return}
+if(!idx){if(annexMove())return;if(annexHint&&p.x<26.4){annexHint=false;update()}}
 if(idx===5){
 let j=labAt(p.z)
 $('hint').textContent=j<0?'오른쪽 실습실  ·  직진하면 2층 계단':names[6+j]+' →　↑ 2층 계단'

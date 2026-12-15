@@ -1,5 +1,5 @@
 // 넓어진 잔디 운동장(장소 0). 학교 앞 넓은 잔디, 원형 고리 쉼터와 곡선 지붕 길, 가로등, 벤치, 화단.
-// 식당·강당 별동은 넣지 않는다.
+// 오른쪽 별동은 annex()로 외관을 그리고, 실내는 src/annex.js(장소 79~81)에 있다.
 function solid(geo,col,x,y,z,ry=0,rx=0){const m=new T.Mesh(geo,new T.MeshLambertMaterial({color:col}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);world.add(m);return m}
 function lawn(){
  const white=0xf3f4f2,steel=0xd9dde0,grass=0x45622c
