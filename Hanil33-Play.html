@@ -2132,7 +2132,7 @@ const npcSkin=[0xffe0bc,0xf6bd91,0xdd986d,0xffd2ae],npcHair=[0x301e25,0x69372a,0
 const npcCoat=[0x1d5a45,0x7b2a3a,0x23476e,0x8a6a2a,0x3d6b35,0x5a3d73,0x2f5f63],npcSkirt=[0x2a2f45,0x3b2a33,0x24413a,0x4a3b2a]
 const npcAccent=[0xffcf57,0xdf3644,0x64dad9,0xe489be,0xfeefe2,0xffb347]
 const kinds={
- student:{name:'탐험가 친구',h:2.35},fox:{name:'숲 여우',h:1.05},rabbit:{name:'아기 토끼',h:1},owl:{name:'부엉이',h:1.45},deer:{name:'꽃사슴',h:1.9}
+ student:{name:'탐험가 친구',h:2.35},teacher:{name:'선생님',h:2.6},fox:{name:'숲 여우',h:1.05},rabbit:{name:'아기 토끼',h:1},owl:{name:'부엉이',h:1.45},deer:{name:'꽃사슴',h:1.9}
 }
 function npcModel(kind,rand){
  const parts=[],P=(x,y,z,a,b,c,col)=>parts.push([x,y,z,a,b,c,col]),pick=a=>a[Math.floor(rand()*a.length)]
@@ -2222,6 +2222,58 @@ const roomTalk=[
  [[10,12,18,29,72,73,74],['복도에선 뛰지 말고 걸어가자','문 위 이름표를 보면 어디로 가는지 알 수 있어']],
  [[...juniors,...seniors,...year2,...lower],['쉬는 시간엔 교실이 왁자지껄해','칠판에 북극성을 그려 볼까?','창가 자리는 햇살이 좋아']]
 ]
+// 선생님: 어른 체형(조금 더 큼), 정장·카디건, 목걸이 명찰, 안경 선택. 간호 실습실은 흰 가운. 말풍선 없이 돌아보기만 한다.
+function teacherModel(rand,gown){
+ const parts=[],P=(x,y,z,a,b,c,col)=>parts.push([x,y,z,a,b,c,col]),pick=a=>a[Math.floor(rand()*a.length)]
+ const skin=pick(npcSkin),hairC=pick([0x2a1d1f,0x3b2a22,0x5a4a44,0x1c1a1b,0x6b5a50]),coat=gown?0xf3f5f7:pick([0x3a3f52,0x5c4b3b,0x2f4a3e,0x6b3a44,0x44506a]),inner=gown?pick([0x9fc8dd,0xb6d8bd]):pick([0xf4efe4,0xdfe8f1,0xf1e2d0])
+ const pants=pick([0x2a2d38,0x3d3430,0x30363b]),skirt=rand()<.45,glasses=rand()<.5,hairStyle=Math.floor(rand()*3)
+ for(const s of [-1,1]){
+  P(s*.15,.36,0,.25,.72,.29,skirt?skin:pants);P(s*.16,.09,-.04,.27,.15,.4,pick([0x2b2321,0x4a3428]))
+  P(s*.4,1.02,0,.19,.66,.32,coat);P(s*.4,.66,0,.16,.12,.2,skin)
+  P(s*.16,1.74,-.35,.06,.08,.03,npcInk);P(s*.072,1.625,-.346,.03,.028,.022,0x8e453d)
+  if(glasses){P(s*.16,1.74,-.37,.15,.13,.015,0x2a2a2a);P(s*.16,1.74,-.375,.11,.09,.01,0xdfeef5)}
+  P(s*.36,1.8,.05,.12,hairStyle===2?.7:.42,.66,hairC)
+ }
+ if(skirt)P(0,.78,0,.66,.42,.46,pants)
+ P(0,1.06,0,.62,.78,.4,coat);P(0,1.12,-.205,.24,.6,.02,inner)
+ P(0,1.73,0,.7,.62,.66,skin);P(0,2,0,.76,.2,.72,hairC);P(0,1.76,.27,.74,hairStyle===2?.9:.5,.2,hairC)
+ if(hairStyle===1)P(0,2.12,.2,.28,.22,.28,hairC)
+ P(0,1.63,-.346,.12,.026,.022,0x8e453d)
+ P(0,1.34,-.22,.04,.3,.02,pick([0x1d5a45,0xb8233a,0x23476e]));P(0,1.13,-.23,.16,.2,.02,npcWhite)
+ if(rand()<.6){P(-.46,.98,-.26,.36,.46,.05,0x8a6a2a);P(-.46,.98,-.29,.3,.38,.02,npcWhite)}
+ return parts
+}
+// 침상 위에 누운 마네킹(실습용) 또는 이불을 덮은 환자 역할 친구. 머리는 지역 좌표 -z, 위는 +y.
+function lyingModel(rand,mannequin){
+ const parts=[],P=(x,y,z,a,b,c,col)=>parts.push([x,y,z,a,b,c,col])
+ const skin=mannequin?0xe6cba8:npcSkin[Math.floor(rand()*npcSkin.length)],joint=0xcfb08b,hairC=npcHair[Math.floor(rand()*npcHair.length)]
+ P(0,.06,-.82,.62,.12,.42,npcWhite)
+ P(0,.27,-.82,.36,.3,.34,skin)
+ if(mannequin){P(0,.27,-.6,.16,.14,.1,joint);for(const s of [-1,1])P(s*.3,.17,-.36,.14,.14,.6,skin)}
+ else{
+  P(0,.27,-.99,.42,.34,.12,hairC);P(0,.43,-.86,.4,.04,.3,hairC)
+  for(const s of [-1,1]){P(s*.08,.425,-.76,.08,.015,.03,npcInk);P(s*.13,.425,-.7,.06,.012,.04,0xfd957e)}
+  P(0,.425,-.66,.06,.012,.02,0x8e453d)
+ }
+ P(0,.19,-.33,.46,.26,.62,mannequin?skin:0x9fc8dd)
+ for(const s of [-1,1]){P(s*.11,.14,.3,.18,.18,.72,mannequin?skin:0x9fc8dd);P(s*.11,.24,.7,.14,.22,.1,mannequin?joint:skin)}
+ if(mannequin){for(const s of [-1,1])P(s*.11,.15,-.02,.19,.19,.08,joint);P(0,.33,-.33,.2,.02,.2,0x9fc8dd)}
+ else P(0,.3,.12,.68,.14,1.15,[0xf2d0dc,0xd7e8f6,0xe8e2c4][Math.floor(rand()*3)])
+ return parts
+}
+function npcMesh(parts){
+ const mesh=new T.InstancedMesh(cube,new T.MeshLambertMaterial(),parts.length),o=new T.Object3D()
+ parts.forEach(([x,y,z,a,b,c,col],i)=>{o.position.set(x,y,z);o.scale.set(a,b,c);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);mesh.setColorAt(i,new T.Color(col))})
+ return mesh
+}
+// 침상 목록 [x, z, 매트리스 윗면 높이, 머리 방향(라디안)]. game.js의 실습실·보건실 침상 좌표와 같다.
+const beds={
+ 7:[[-3.45,-4,1.09,0],[3.45,-4,1.09,0],[-3.45,-1.4,1.09,0],[3.45,-1.4,1.09,0]],
+ 11:[[-4,-5,.86,Math.PI/2],[-4,-2,.86,Math.PI/2],[-4,1,.86,Math.PI/2],[-4,4,.86,Math.PI/2]],
+ 45:[[-3,-4,1.09,0],[-3,0,1.09,0],[-3,4,1.09,0]]
+}
+const teacherRooms=new Set([3,6,7,8,11,13,19,21,25,26,27,28,30,32,34,36,37,42,44,45,46,...juniors,...seniors,...year2,...lower])
+const gownRooms=new Set([6,7,8,11,45])
 function npcLines(kind,trait=0){
  const roomStar=star.visible,crystal=missions.has(idx),left=33-got.size
  const here=roomStar?(crystal?'파란 수정에 다가가면 문제가 나와. 힌트도 있으니 걱정 마!':'이 장소 어딘가에 금빛 별이 떠 있어. 찾아봐!'):idx<33&&got.has(idx)?'여기 별빛은 벌써 찾았구나! 다음 장소로 가 보자':crystal&&seals.has(idx)?'여기 수정 도장은 벌써 받았네! 멋지다':names[idx]+'도 천천히 둘러봐'
@@ -2266,6 +2318,28 @@ function populate(i){
  const gates=hall?[...(doors[i]||[]).map(([x])=>x),...(rear[i]||[]).map(([x])=>x),...(flights[i]||[]).map(([x])=>x),...(i===54||i===59?hallRooms(i).map((_,j,a)=>(j-(a.length-1)/2)*5):[])]:(flights[i]||[]).map(([x])=>x)
  const zLo=i===0?-3:hall?.4:-1.1,zHi=i===0?12.5:hall?5.6:6.7,xMax=i===0?3.9:narrow?w-.72:w-1.05
  const free=(x,z)=>walls.every(([u,v,l,m])=>Math.abs(x-u)>l+.3||Math.abs(z-v)>m+.3)
+ let tr=((i+11)*48271)%2147483647||1;const trand=()=>(tr=tr*16807%2147483647)/2147483647
+ ;(beds[i]||[]).forEach(([x,z,y,a],k)=>{
+  if(i===45&&k===1||i===7&&k===3)return
+  const mannequin=i===7||i===11&&k%2===0,mesh=npcMesh(lyingModel(trand,mannequin))
+  mesh.position.set(x*space,y,z*space);mesh.rotation.y=a;mesh.userData={kind:'lying',still:true,x,z}
+  crowd.add(mesh)
+ })
+ if(teacherRooms.has(i)){
+  const want=i===42?3:1
+  for(let n=0,tries=0;n<want&&tries<122;tries++){
+   const last=tries>=120,front=tries<60,x=last?0:front?(classroom&&n===0&&tries<20?(trand()*2-1)*1.4:(trand()*2-1)*(w-1.1)):(trand()*2-1)*(w-1.1),z=last?(tries===120?-5.6:6.3):front?-6.9+trand()*2.4:-1.5+trand()*7.5
+   if(!last&&!classroom&&i!==13&&Math.abs(x)<2.35)continue
+   if(Math.hypot(x-star.position.x,z-star.position.z)<2.3||Math.hypot(x-p.x,z-p.z)<2.1)continue
+   if(!last&&z>5.2&&Math.abs(x)<2.6)continue
+   if((flights[i]||[]).some(([g])=>Math.abs(g-x)<2.7))continue
+   if(!free(x,z)||crowdSpots.some(([u,v])=>Math.hypot(x-u,z-v)<2.3))continue
+   const mesh=npcMesh(teacherModel(trand,gownRooms.has(i))),turn=Math.atan2(x,z-3)
+   mesh.position.set(x*space,0,z*space);mesh.rotation.y=turn
+   mesh.userData={kind:'teacher',silent:true,x,z,turn,home:turn,phase:trand()*6.3}
+   crowd.add(mesh);crowdSpots.push([x,z,.55]);n++
+  }
+ }
  for(let n=0,tries=0;n<count&&tries<160;tries++){
   const x=(rand()*2-1)*xMax,z=classroom?(rand()<.6?-6.9+rand()*1.6:6.8+rand()*.8):zLo+rand()*(zHi-zLo)
   if(Math.abs(x)<(narrow?1.9:2.35))continue
@@ -2275,7 +2349,7 @@ function populate(i){
   if(!hall&&z>5.2&&Math.abs(x)<2.6)continue
   if(!free(x,z)||crowdSpots.some(([u,v])=>Math.hypot(x-u,z-v)<2.3))continue
   const kind=i===0?['deer','fox','student','rabbit','owl','rabbit'][n]:rand()<(hall?.18:.25)?['fox','owl','rabbit'][Math.floor(rand()*3)]:'student'
-  const mesh=npcModel(kind,rand),turn=Math.atan2(-x,-(z-3))+(rand()-.5)*.8
+  const mesh=npcModel(kind,rand),turn=Math.atan2(x,z-3)+(rand()-.5)*.8
   mesh.position.set(x*space,0,z*space);mesh.rotation.y=turn
   mesh.userData={kind,x,z,turn,home:turn,phase:rand()*6.3,trait:Math.floor(rand()*5),heard:new Set(),first:rand()<.5}
   crowd.add(mesh);crowdSpots.push([x,z,kind==='student'||kind==='deer'?.55:.42]);n++
@@ -2285,13 +2359,14 @@ function npcFree(a,b){return crowdSpots.every(([u,v,r])=>{const d=Math.hypot(a-u
 function crowdTick(now,dt){
  let near=null,best=1.95
  for(const m of crowd.children){
-  const u=m.userData,d=Math.hypot(p.x-u.x,p.z-u.z),k=u.kind
+  const u=m.userData;if(u.still)continue
+  const d=Math.hypot(p.x-u.x,p.z-u.z),k=u.kind
   const want=d<3.2?Math.atan2(-(p.x-u.x),-(p.z-u.z)):u.home+.35*Math.sin(now*.0004+u.phase)
   let diff=Math.atan2(Math.sin(want-u.turn),Math.cos(want-u.turn));u.turn+=diff*Math.min(1,dt*3.5);m.rotation.y=u.turn
   const talk=crowdTalk&&crowdTalk.mesh===m
   m.position.y=k==='rabbit'?Math.max(0,Math.sin(now*.006+u.phase))*.16:k==='owl'?0:(talk?.05*Math.abs(Math.sin(now*.01)):.03*Math.sin(now*.002+u.phase))
-  m.rotation.z=k==='student'?.03*Math.sin(now*.0015+u.phase):0
-  if(d<best){best=d;near=m}
+  m.rotation.z=k==='student'||k==='teacher'?.03*Math.sin(now*.0015+u.phase):0
+  if(!u.silent&&d<best){best=d;near=m}
  }
  if(near!==crowdTalk?.mesh){
   dropBubble()

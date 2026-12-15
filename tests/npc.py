@@ -43,15 +43,27 @@ with sync_playwright() as q:
  # 모든 장소에 NPC, 별빛·시작점·다른 NPC와 거리 유지, 벽 안에 없음
  report=t.evaluate("""()=>{const bad=[],counts={};for(let i=0;i<names.length;i++){if(!names[i]||i===9||i===43)continue;build(i)
   counts[i]=crowd.children.length;if(!counts[i])bad.push(i+' empty')
-  for(const m of crowd.children){const u=m.userData
+  for(const m of crowd.children){const u=m.userData;if(u.still)continue
    if(Math.hypot(u.x-star.position.x,u.z-star.position.z)<2.2)bad.push(i+' near star')
    if(Math.hypot(u.x-p.x,u.z-p.z)<2)bad.push(i+' near start')
    if(walls.some(([a,b,l,n])=>Math.abs(u.x-a)<l&&Math.abs(u.z-b)<n))bad.push(i+' in wall')
    if(Math.abs(u.x)>w-.6)bad.push(i+' outside')
-   if(crowd.children.some(o=>o!==m&&Math.hypot(o.userData.x-u.x,o.userData.z-u.z)<2.2))bad.push(i+' crowded')}}
+   if(crowd.children.some(o=>o!==m&&!o.userData.still&&Math.hypot(o.userData.x-u.x,o.userData.z-u.z)<2.2))bad.push(i+' crowded')}}
   return {bad,counts}}""")
  assert not report['bad'],report['bad']
  assert sum(report['counts'].values())>=150,sum(report['counts'].values())
+ # 선생님: 각 실과 교실마다 1명(교무실 3명), 말풍선 없음. 침상: 실습실 Ⅱ·요양지원실·보건실에 누운 마네킹·친구
+ staff=t.evaluate("""()=>{const miss=[],cnt={};for(const i of teacherRooms){build(i);const n=crowd.children.filter(m=>m.userData.kind==='teacher').length;cnt[i]=n;if(n<(i===42?3:1))miss.push(i)}
+  const lying={};for(const i of [7,11,45]){build(i);lying[i]=crowd.children.filter(m=>m.userData.still).map(m=>[m.position.y,m.userData.x,m.userData.z])}
+  const hall=[0,12,18,29,54].map(i=>{build(i);return crowd.children.filter(m=>m.userData.kind==='teacher').length})
+  return {miss,total:teacherRooms.size,lying,hall}}""")
+ assert not staff['miss'],staff['miss']
+ assert staff['total']>=44 and sum(staff['hall'])==0,staff
+ assert [len(staff['lying'][k]) for k in ('7','11','45')]==[3,4,2],staff['lying']
+ for k,rows in staff['lying'].items():
+  for y,x,z in rows:assert y>.8 and t.evaluate(f"build({k});walls.some(([a,b,l,n])=>Math.abs({x}-a)<l&&Math.abs({z}-b)<n)"),(k,x,z)  # 침상(충돌 영역) 위에 놓였는지
+ t.evaluate("build(37);let u=crowd.children.find(m=>m.userData.kind==='teacher').userData;p.set(u.x+1,0,u.z);crowdTick(performance.now(),.03)")
+ assert t.evaluate("crowdTalk===null||crowdTalk.mesh.userData.kind!=='teacher'")
  # 같은 장소는 늘 같은 배치
  a=t.evaluate("build(21);crowd.children.map(m=>m.userData.kind+m.userData.x.toFixed(2)).join()")
  b2=t.evaluate("build(5);build(21);crowd.children.map(m=>m.userData.kind+m.userData.x.toFixed(2)).join()")
