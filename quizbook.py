@@ -8,7 +8,7 @@ qs=json.loads(Path('src/quiz.json').read_text())
 wb=Workbook();wb.remove(wb.active)
 for title,desc,bank in [('파란 수정','장소별 3문제 중 1문제에 정답을 내면 도장 1개를 받습니다. 남은 문제는 수첩에서 풀 수 있습니다.',qs[8:32]),('일반 퀴즈','금빛 별빛 33개 중 아래 8곳에서 일반 퀴즈가 열립니다.',qs[:8]),('트렌드 문제','쉬운 트렌드 문제입니다. 장소마다 2문제씩 추가되며 처음에는 이 문제가 먼저 나옵니다. 문제 창의 다른 문제로 바꾸기 버튼으로 기존 문제와 바꿀 수 있습니다.',qs[32:])]:
  ws=wb.create_sheet(title);ws.sheet_view.showGridLines=False;ws.freeze_panes='C4'
- ws.append(['제33회 한일 늘푸름제    /    '+title+'    ·    교사용 문답표    /    3차 개정'])
+ ws.append(['제33회 한일 늘푸름제    /    '+title+'    ·    교사용 문답표    /    4차 개정(쉬운 문제)'])
  ws.append([desc+'  게임에서는 보기 순서를 섞습니다.'])
  ws.append(['번호','장소','문제','정답','힌트','해설','오답 보기'])
  for n,q in enumerate(bank,1):
