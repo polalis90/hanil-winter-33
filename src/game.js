@@ -113,7 +113,7 @@ part(0,.85,0,.6,.67,.39,0x116659);part(0,1.51,0,.7,.63,.67,0xffc598);part(0,1.78
 let shadow=new T.Mesh(new T.CircleGeometry(.53,32),new T.MeshBasicMaterial({color:0x22243a,transparent:true,opacity:.23}));shadow.rotation.x=-Math.PI/2;scene.add(shadow)
 let shape=new T.Shape();for(let k=0;k<16;k++){let a=k*Math.PI/8,l=k%2?.15:k%4?.38:.69;shape[k?'lineTo':'moveTo'](Math.sin(a)*l,Math.cos(a)*l)}shape.closePath()
 star=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:.12,bevelSize:.045,bevelThickness:.04}),new T.MeshStandardMaterial({color:0xffba00,emissive:0x995500}));const treasures=new T.Group();treasures.add(star);scene.add(treasures)
-function desk(x,z,col,seat){block(x,z+.3,2,1.5);B(x,.85,z,2,.11,.83,col);for(let s of [-1,1]){B(x+s*.86,.4,z,.09,.8,.65,0x737985);let a=x+s*.46;B(a,.47,z+.67,.64,.11,.53,seat);B(a,.77,z+.91,.64,.62,.1,seat);B(a,.23,z+.67,.12,.46,.12,ink);B(a,.05,z+.67,.55,.07,.4,ink)}}
+function desk(x,z,col,seat){block(x,z+.3,2,1.5);for(const s of [-1,1])seatSpot(x+s*.46,z+.67,.53,0);B(x,.85,z,2,.11,.83,col);for(let s of [-1,1]){B(x+s*.86,.4,z,.09,.8,.65,0x737985);let a=x+s*.46;B(a,.47,z+.67,.64,.11,.53,seat);B(a,.77,z+.91,.64,.62,.1,seat);B(a,.23,z+.67,.12,.46,.12,ink);B(a,.05,z+.67,.55,.07,.4,ink)}}
 part(0,2.09,0,.64,.24,.64,0x9f1435);part(0,2.28,0,.24,.22,.24,white);part(0,1.22,0,.82,.19,.82,red);part(.26,1,.43,.17,.58,.09,red)
 const forest=new T.Group(),foliage=[],poly=new T.DodecahedronGeometry(1),bark=new T.CylinderGeometry(.7,1,1,7)
 scene.add(forest)
@@ -287,7 +287,7 @@ p.z=1.5; if(first){
  label(s<0?'학생 쉼터 · 3학년':'가온 스터디카페',21.6*s,3.8,0,5,'#103954',-s*Math.PI/2)}
  label('← 학생 쉼터　　가온 →',0,4.68,-4.55,5,'#164a37')
 }else{
- for(let x of [-8,-4,4,8]){B(x,.4,6,3.35,.8,1.5,0x376973);B(x,1.1,6.66,3.35,.85,.24,0x27485a);B(x,.94,6,.97,.67,.35,0xffbf61);block(x,6,3.35,1.5);B(x,.6,4.6,1.5,.12,1,wood);B(x,.3,4.6,.18,.6,.18,ink);block(x,4.6,1.5,1)}
+ for(let x of [-8,-4,4,8]){for(const s of [-1,1])seatSpot(x+s*.8,5.9,.8,0);B(x,.4,6,3.35,.8,1.5,0x376973);B(x,1.1,6.66,3.35,.85,.24,0x27485a);B(x,.94,6,.97,.67,.35,0xffbf61);block(x,6,3.35,1.5);B(x,.6,4.6,1.5,.12,1,wood);B(x,.3,4.6,.18,.6,.18,ink);block(x,4.6,1.5,1)}
  label(i===59?'3-5 ~ 3-8　계단 →':'← 4층　쉼터　2층 →',0,4.62,-4.56,4.5,'#764b38')
 }
 routes(i);flush();$('room').textContent=names[i];update()
@@ -367,7 +367,7 @@ function corridor(i){
  if(i===10)label('교무실을 지나 3학년 5~8반',-22,4.65,-4.58,5)
  if(i===72){
   for(let x of [-7,-3.6,3.6,7]){
-   B(x,.5,2.75,3,.92,1.25,0x275c53);B(x,1.2,2.18,3,.9,.22,0x234a43)
+   for(const s of [-1,1])seatSpot(x+s*.75,2.85,.96,Math.PI);B(x,.5,2.75,3,.92,1.25,0x275c53);B(x,1.2,2.18,3,.9,.22,0x234a43)
    B(x,1.1,2.76,.84,.44,.52,0xffbe67);block(x,2.75,3,1.25)
    B(x,.57,4.28,1.67,.13,1,wood);B(x,.27,4.28,.24,.56,.24,ink);block(x,4.28,1.67,1)
   }
@@ -453,7 +453,7 @@ setPals([])
 if(party)badge.textContent=party+' · 친구 찾는 중'
 space=i?1.28:1.16
 world.scale.set(space,1,space);treasures.scale.set(space,1,space);star.scale.set(1/space,1,1/space);forest.scale.set(space,1,space)
-world.children.forEach(m=>{if(m.isInstancedMesh)m.dispose();else{m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}});world.clear();forest.visible=!i;scene.background.set(i?skyNow():0x142e39);if(entered)sfx('door');scene.fog=i?null:new T.FogExp2(0x103126,.025);sun.intensity=i?1.75:1.1;boxes=[];walls=[];idx=i;arrived(i);w=i===10?23:i===0?16:[2,5,9,16,22,24,31,41].includes(i)?3.25:6.5
+world.children.forEach(m=>{if(m.isInstancedMesh)m.dispose();else{m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}});world.clear();forest.visible=!i;scene.background.set(i?skyNow():0x142e39);if(entered)sfx('door');scene.fog=i?null:new T.FogExp2(0x103126,.025);sun.intensity=i?1.75:1.1;boxes=[];walls=[];if(sitAt)standUp();seatSpots=[];idx=i;arrived(i);w=i===10?23:i===0?16:[2,5,9,16,22,24,31,41].includes(i)?3.25:6.5
 p.set(0,0,i?4:11);yaw=h=dy=0;tilt=i?.28:.12;hero.rotation.y=0;const crystal=missions.has(i)
 star.geometry=crystal?gem:original
 star.material.color.set(crystal?0x49eaff:0xffba00)
@@ -705,7 +705,7 @@ cv.onpointerup=e=>{
  if(Math.hypot(dx,dy)<27||ray.intersectObject(star,false).length)ask()
 }
 cv.onlostpointercapture=()=>{drag=null;tapAt=null}
-function jump(){if(h===0){dy=5;sfx('jump')}}
+function jump(){if(sitAt){standUp();return}const s=nearSeat();if(s){sitDown(s);return}if(h===0){dy=5;sfx('jump')}}
 $('jump').onpointerdown=jump;onkeydown=e=>{if(!$('study').open&&!fx_glade.open&&lobby.hidden&&!book.open&&!$('eraseBox').open&&!guide.open&&!$('task').open&&!modal.open&&$('cover').hidden){keys[e.code]=1;if(e.code==='Space'){e.preventDefault();jump()}}};onkeyup=e=>keys[e.code]=0;onblur=clear
 let space=1,p=new T.Vector3(),last=performance.now()
 function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;if($('study').open||fx_glade.open||document.hidden||book.open||$('eraseBox').open||guide.open||!lobby.hidden||$('task').open||modal.open||!$('cover').hidden)return
@@ -731,11 +731,13 @@ function ok(a,b){
   if(p.z< -1.5&&lane!==flightAt(idx,p.x))return false
  }
  if((idx===43||idx===54||idx===59)&&b< -4.15&&!flightAt(idx,a))return false;if([1,5].includes(idx)&&b< -1.24&&Math.abs(a)>1.28&&Math.abs(a)<1.79&&!(idx===5&&b> -4.24))return false;return Math.abs(a)<w-.6&&b> -8.13&&b<(idx?8.2:15)&&walls.every(([u,v,l,m])=>Math.abs(a-u)>l||Math.abs(b-v)>m)&&npcFree(a,b)}
-if(ok(p.x+dx,p.z))p.x+=dx;if(ok(p.x,p.z+dz))p.z+=dz
+if(sitAt&&d>.05)standUp()
+if(!sitAt){if(ok(p.x+dx,p.z))p.x+=dx;if(ok(p.x,p.z+dz))p.z+=dz}
 if(d>.05){hero.rotation.y=Math.atan2(-dx,-dz);time+=dt*12;if(h===0){const k=Math.floor(time/Math.PI);if(k!==stepK){stepK=k;sfx('step')}}}
 skyTick(now)
 dy-=dt*13;h=Math.max(0,h+dy*dt);ground=flights[idx]?flightHeight(idx,p.x,p.z):[1,5].includes(idx)&&Math.abs(p.x)<1.5?Math.max(0,Math.min(12,Math.floor(idx===5?(-p.z-4.24)/.24:(-p.z-1.25)*2)+1))*.2:0;p.y=ground+h;shadow.position.set(p.x*space,ground+.055,p.z*space)
 legs.forEach((v,i)=>{v.rotation.x=(h?.48:d>.05?.6*Math.sin(time):0)*(i?1:-1);arms[i].rotation.x=-v.rotation.x})
+sitTick()
 star.rotation.y=yaw+.82*Math.sin(now*.003);star.position.y=(idx?2.25:3.55)+.13*Math.sin(now*.004)
 const nearStar=Math.hypot(p.x-star.position.x,p.z-star.position.z)<1.18
 if(!nearStar)skippedRoom=-1

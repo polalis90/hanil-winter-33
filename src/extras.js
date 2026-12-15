@@ -98,3 +98,21 @@ setInterval(()=>{
  if(!coachChecked&&$('cover').hidden&&!guide.open&&!$('resumeBox')?.open){coachChecked=true;if(!coachDone()&&got.size===0&&seals.size===0)startCoach()}
  coachTick();watchProgress()
 },150)
+
+// ── 의자·소파·극장 좌석에 앉기: 가까이 가면 '점프' 버튼이 '앉기'로 바뀐다 ──
+let seatSpots=[],sitAt=null,jumpLabel=''
+function seatSpot(x,z,y,rot){seatSpots.push([x,z,y,rot])}
+function nearSeat(){
+ if(sitAt||h)return null;let best=null,bd=1.3
+ for(const s of seatSpots){const d=Math.hypot(s[0]-p.x,s[1]-p.z);if(d>=bd)continue
+  if(crowd.children.some(m=>m.userData.still&&Math.hypot(m.userData.x-s[0],m.userData.z-s[1])<.45))continue
+  bd=d;best=s}
+ return best}
+function sitDown(s){sitAt=[...s,p.x,p.z];sfx('coach');keys={};jx=jz=0}
+function standUp(){if(!sitAt)return;p.x=sitAt[4];p.z=sitAt[5];sitAt=null;legs.forEach(v=>{v.position.y=.28;v.position.z=0})}
+function sitTick(){
+ if(sitAt){p.x=sitAt[0];p.z=sitAt[1];p.y=sitAt[2]-.5;hero.rotation.y=sitAt[3];shadow.position.set(p.x*space,.055,p.z*space)
+  legs.forEach((v,i)=>{v.rotation.x=Math.PI/2;v.position.y=.5;v.position.z=-.25;arms[i].rotation.x=-.45})}
+ const want=sitAt?'일어서기':nearSeat()?'앉기':'점프'
+ if(want!==jumpLabel){jumpLabel=want;const b=$('jump');b.textContent=want;b.classList.toggle('seat',want!=='점프')}
+}

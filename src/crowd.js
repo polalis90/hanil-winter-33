@@ -173,6 +173,8 @@ function seats(i){
  if(i===76)out.push([0,-6.55,Math.PI,true,'write',.63,.96])
  if(i===78){out.push([0,-6.45,Math.PI,true,'type',.62,1.16]);out.push([4.5,3,Math.PI/2,false,'read',.62,.8])}
  if(i===77)for(const z of [-6.3,-2.3,1.7])out.push([-4.25,z,Math.PI/2,false,'read',.5,.85])
+ // 카페 부스: 몇 자리에 손님이 앉아 있다
+ if(booths[i]?.cafe&&boothChairs[i])boothChairs[i].forEach(([x,z,a],k)=>{if(k%7===3)out.push([x,z,a,false,'',.53,.9])})
  return out
 }
 // 침상 목록 [x, z, 매트리스 윗면 높이, 머리 방향(라디안)]. game.js의 실습실·보건실 침상 좌표와 같다.

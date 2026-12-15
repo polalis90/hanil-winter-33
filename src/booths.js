@@ -1,22 +1,22 @@
 // 7차: 1·2학년 반별 축제 부스 꾸미기. 부스 이름과 내용은 축제 안내 페이지의 '부스 탐험' 목록을 따른다.
 // 3학년 부스 정보가 오면 같은 형식으로 더한다. open 부스는 책상을 치우고 부스 시설을 놓는다.
 const booths={
- 13:{name:'말랑말랑 슬랑슬랑',sub:'말랑이 & 슬라임 만들기',c:['#ff8fc8','#7fd9c8'],kind:'slime'},
+ 13:{name:'말랑말랑 슬랑슬랑',sub:'말랑이 & 슬라임 만들기',c:['#ff8fc8','#7fd9c8'],kind:'slime',open:true,cafe:true},
  47:{name:'칵테일 노래방',sub:'노래방 & 음료',c:['#7b4dff','#ff5fa8'],kind:'karaoke',open:true},
- 48:{name:'재혁T의 버블T',sub:'보드게임 & 디저트',c:['#8a5a3c','#e6b980'],kind:'boardgame'},
+ 48:{name:'재혁T의 버블T',sub:'보드게임 & 디저트',c:['#8a5a3c','#e6b980'],kind:'boardgame',open:true,cafe:true},
  49:{name:'팡팡 다트랜드',sub:'풍선다트',c:['#ff5a5a','#ffc93c'],kind:'darts',open:true},
- 50:{name:'5늘의 행운 한 스쿱',sub:'행운거북이 & 아이스크림',c:['#46b37a','#ffb3c9'],kind:'icecream'},
- 51:{name:'숙이네 미쳤숙',sub:'불닭쌈 & 요아정',c:['#e0322b','#ff9a3c'],kind:'spicy'},
- 52:{name:'알bar노',sub:'음료',c:['#1f6fb2','#3fd0c9'],kind:'bar'},
+ 50:{name:'5늘의 행운 한 스쿱',sub:'행운거북이 & 아이스크림',c:['#46b37a','#ffb3c9'],kind:'icecream',open:true,cafe:true},
+ 51:{name:'숙이네 미쳤숙',sub:'불닭쌈 & 요아정',c:['#e0322b','#ff9a3c'],kind:'spicy',open:true,cafe:true},
+ 52:{name:'알bar노',sub:'음료',c:['#1f6fb2','#3fd0c9'],kind:'bar',open:true,cafe:true},
  53:{name:'퇴원 불가',sub:'귀신의 집',c:['#3a0d12','#8e1b22'],kind:'ghost',open:true},
- 64:{name:'전애인 파르페',sub:'파르페',c:['#ff7aa8','#ffd6e5'],kind:'parfait'},
- 65:{name:'김경쌤드위치',sub:'샌드위치 & 에이드',c:['#f0a63a','#ffe27a'],kind:'sandwich'},
+ 64:{name:'전애인 파르페',sub:'파르페',c:['#ff7aa8','#ffd6e5'],kind:'parfait',open:true,cafe:true},
+ 65:{name:'김경쌤드위치',sub:'샌드위치 & 에이드',c:['#f0a63a','#ffe27a'],kind:'sandwich',open:true,cafe:true},
  66:{name:'꾸꾸의 영화관',sub:'영화관',c:['#2a1e4a','#b8282f'],kind:'cinema',open:true},
- 67:{name:'입벌려 모찌 들어간다',sub:'과일모찌 & 카페 음료',c:['#f78fb3','#a6dc8c'],kind:'mochi'},
- 68:{name:'여리스톤',sub:'워리스톤 만들기',c:['#6c8fb0','#c9b8e8'],kind:'stone'},
+ 67:{name:'입벌려 모찌 들어간다',sub:'과일모찌 & 카페 음료',c:['#f78fb3','#a6dc8c'],kind:'mochi',open:true,cafe:true},
+ 68:{name:'여리스톤',sub:'워리스톤 만들기',c:['#6c8fb0','#c9b8e8'],kind:'stone',open:true,cafe:true},
  69:{name:'206호의 비밀',sub:'방탈출',c:['#2b2b33','#c8963a'],kind:'escape',open:true},
  70:{name:'엄마 나 오늘 못 들어가',sub:'에어바이킹',c:['#1e88e5','#ffca28'],kind:'viking',open:true},
- 71:{name:'꼬치의 달인 뻥!',sub:'퐁듀 & 뻥튀기 아이스크림',c:['#6b3a1e','#ffcf6b'],kind:'skewer'}
+ 71:{name:'꼬치의 달인 뻥!',sub:'퐁듀 & 뻥튀기 아이스크림',c:['#6b3a1e','#ffcf6b'],kind:'skewer',open:true,cafe:true}
 }
 // 부스 간판: 두 가지 색의 띠 위에 부스 이름과 내용을 쓴다
 function boothSign(txt,sub,x,y,z,width,c,angle=0){
@@ -31,7 +31,9 @@ function boothSign(txt,sub,x,y,z,width,c,angle=0){
  m.position.set(x,y,z);m.rotation.y=angle;world.add(m);return m
 }
 const boothHex=s=>parseInt(s.slice(1),16)
-const deskSpots=[];for(const s of [-1,1])for(const x of [2.65,4.85])for(let z=-4;z<6;z+=2.35)deskSpots.push([s*x,z])
+// 카페 테이블 자리(가운데 통로 |x|<1.6, 뒤쪽 출구는 비운다). 테이블 윗면 높이는 교실 책상과 같은 .9다
+const deskSpots=[];for(const z of [-3.4,-.4,2.6])for(const x of [-5.3,-3.1,3.1,5.3])deskSpots.push([x,z])
+const boothChairs={}
 const boothTalk={
  13:['슬라임 색깔은 뭘로 할까? 나는 민트!','말랑이를 꾹꾹 누르면 스트레스가 날아가'],
  47:['마이크 잡으면 딱 한 곡만… 아니 두 곡!','여기 칵테일은 과일 맛 무알코올 음료야'],
@@ -66,6 +68,20 @@ function boothRoom(i){
  const wallSign=(txt,x,y,w2,col=bo.c)=>boothSign(txt,'',x,y,-8.46,w2,col)
  const darkFloor=col=>B(0,.006,0,12.9,.01,16.2,col)
  const K=bo.kind
+ if(bo.cafe){
+  // 카페 가구: 테이블 + 의자 4개(앉을 수 있음), 펜던트 조명, 따뜻한 바닥, 화분
+  darkFloor(K==='slime'||K==='stone'?0xe8dcc8:0xd4ae84)
+  const chairs=boothChairs[i]=[],top=K==='bar'?0x2b3f55:K==='skewer'?0x7a4a2a:0xf6efe2,leg=K==='skewer'?0x3b2414:0x5b5f66
+  for(const [x,z] of deskSpots){
+   B(x,.87,z,1.7,.06,.9,top);B(x,.88,z,1.74,.02,.94,c1);for(const a of [-1,1])B(x+a*.7,.42,z,.08,.84,.08,leg)
+   for(const a of [-1,1])for(const sz of [-1,1]){const cx=x+a*.45,cz=z+sz*.75,col=(a+sz)%4?c0:c1
+    B(cx,.5,cz,.48,.06,.44,col);B(cx,.82,cz+sz*.2,.48,.6,.06,col);for(const b of [-1,1])B(cx+b*.19,.24,cz,.05,.48,.05,leg)
+    chairs.push([cx,cz,sz>0?0:Math.PI]);seatSpot(cx,cz,.53,sz>0?0:Math.PI)}
+   block(x,z,1.7,1.9)
+   B(x,4.75,z,.02,1.3,.02,0x333333);B(x,4.05,z,.5,.2,.5,c0);B(x,3.92,z,.26,.07,.26,0xfff2b0)
+  }
+  for(const s of [-1,1]){B(s*5.85,.3,7.3,.5,.6,.5,0xb9714a);for(let k=0;k<4;k++)B(s*5.85+(k%2-.5)*.25,.85+k*.22,7.3+(k>1?.12:-.12),.4,.35,.4,[0x3f7b45,0x5a9a66][k%2]);block(s*5.85,7.3,.5,.5)}
+ }
  if(K==='slime'){
   const goo=[0xff8fc8,0x7fd9c8,0xb79cff,0xffe066,0x8fd3ff]
   onDesks((x,z,k)=>{const a=goo[k%5],b=goo[(k+2)%5];B(x-.55,.95,z,.4,.1,.32,a);B(x-.55,1.01,z,.26,.07,.22,a);B(x+.55,1.02,z,.22,.24,.22,b);B(x+.55,1.15,z,.24,.04,.24,white)})
@@ -76,7 +92,7 @@ function boothRoom(i){
  if(K==='boardgame'){
   onDesks((x,z,k)=>{B(x-.5,.925,z,.62,.03,.62,0xf3e2b8);for(let a=0;a<2;a++)for(let b=0;b<2;b++)B(x-.65+a*.3,.945,z-.15+b*.3,.26,.012,.26,[0xe05a4f,0x3f8fd8,0x5cb85c,0xf2c037][(a*2+b+k)%4])
    B(x-.42,.99,z+.08,.08,.1,.08,0xffffff);B(x+.6,1.05,z,.16,.28,.16,0xd9b38c);B(x+.6,.935,z,.15,.05,.15,0x2b1a12);B(x+.63,1.27,z,.025,.22,.025,0x2b1a12)})
-  B(-6.15,1.6,4.6,.3,2.6,2.6,0x8a5a3c);for(let r=0;r<3;r++)for(let k=0;k<5;k++)B(-6.05,.7+r*.8,3.6+k*.48,.22,.55,.4,[0xe05a4f,0x3f8fd8,0x5cb85c,0xf2c037,0x9b59b6][(r+k)%5])
+  B(-6.15,1.6,5.4,.3,2.6,2.6,0x8a5a3c);for(let r=0;r<3;r++)for(let k=0;k<5;k++)B(-6.05,.7+r*.8,4.4+k*.48,.22,.55,.4,[0xe05a4f,0x3f8fd8,0x5cb85c,0xf2c037,0x9b59b6][(r+k)%5])
   counter(4.3,-6.3);for(let k=0;k<5;k++)cup(2.9+k*.7,1.08,-6.3,[0xd9b38c,0xb5835a,0xf3c6d5,0xc8e6a0,0xe8d3a9][k],.3)
   wallSign('🎲 보드게임 · 🧋 버블티',4.3,2.7,3.8)
  }
@@ -97,7 +113,7 @@ function boothRoom(i){
  }
  if(K==='bar'){
   B(4.1,.55,-6.3,4.2,1.1,.8,0x153b5c);B(4.1,1.13,-6.3,4.4,.07,.95,0x3fd0c9);block(4.1,-6.3,4.2,.8)
-  for(let k=0;k<4;k++){const x=2.5+k*1.05;B(x,.75,-5.35,.38,.07,.38,0x3fd0c9);B(x,.38,-5.35,.07,.74,.07,0x9aa3ad)}
+  for(let k=0;k<4;k++){const x=2.5+k*1.05;seatSpot(x,-5.35,.79,0);B(x,.75,-5.35,.38,.07,.38,0x3fd0c9);B(x,.38,-5.35,.07,.74,.07,0x9aa3ad)}
   for(let r=0;r<2;r++){B(4.1,1.75+r*.85,-8.38,4.2,.06,.3,0xd9c7a3);for(let k=0;k<9;k++){const x=2.3+k*.45;B(x,1.97+r*.85,-8.36,.14,.38,.14,[0xff5fa8,0x3fd0c9,0xffd23f,0x7b4dff,0x8ce06a][(k+r)%5]);B(x,2.2+r*.85,-8.36,.06,.1,.06,0xeeeeee)}}
   onDesks((x,z,k)=>{cup(x-.5,.91,z,[0x3fd0c9,0xff5fa8,0xffd23f,0x8ce06a][k%4]);cup(x+.5,.91,z,[0x7b4dff,0xffb347][k%2])})
   wallSign('★ 오늘의 음료 ★',4.1,3.75,3.6,['#0d2b47','#1f6fb2'])
@@ -128,19 +144,31 @@ function boothRoom(i){
   wallSign('🪨 걱정아, 안녕',4.3,2.7,3.8)
  }
  if(K==='skewer'){
-  const fruit=[0xe0322b,0xffd23f,0x7d3c98,0x7cc35a]
+  // 2-8 퐁듀 & 뻥튀기 아이스크림 카페
+  const fruit=[0xe0322b,0xffd23f,0x7d3c98,0x7cc35a,0xff8c42]
   const stick=(x,y,z)=>{B(x,y,z,.62,.02,.02,0xd8b98a);for(let a=0;a<4;a++)B(x-.2+a*.13,y,z,.1,.1,.1,fruit[a])}
-  onDesks((x,z,k)=>{stick(x-.5,.97,z-.08);stick(x-.5,.97,z+.12);B(x+.55,.92,z,.38,.02,.38,0xf1dba0);B(x+.55,1.0,z,.18,.14,.18,[0xfff1c4,0xffb3c9][k%2])})
-  counter(4.3,-6.3);for(let k=0;k<3;k++)B(3.2,1.2+k*.3,-6.3,.7-k*.18,.12,.7-k*.18,0x6b3a1e);B(3.2,1.9,-6.3,.12,.3,.12,0x6b3a1e)
-  for(let k=0;k<4;k++)stick(4.4+(k%2)*.75,1.12,-6.5+Math.floor(k/2)*.3)
-  wallSign('🍢 퐁듀 · 뻥튀기 아이스크림',4.3,2.7,3.8)
+  const pot=(x,y,z)=>{B(x,y+.03,z,.34,.06,.34,0x3a3a3a);B(x,y+.14,z,.28,.16,.28,0xf3efe6);B(x,y+.225,z,.24,.02,.24,0x5a2e14)}
+  const pung=(x,y,z,k)=>{B(x,y+.01,z,.42,.02,.42,0xf1dba0);B(x,y+.08,z,.2,.13,.2,[0xfff1c4,0xffb3c9,0x8b5a3c,0xa6e3a1][k%4]);B(x,y+.16,z,.38,.02,.38,0xf1dba0)}
+  onDesks((x,z,k)=>{pot(x-.5,.9,z);stick(x-.5,1.17,z-.16);stick(x-.5,1.17,z+.16);pung(x+.5,.9,z,k);cup(x+.12,.9,z+.25,[0x6b3a1e,0xfff3e0][k%2],.2)})
+  // 왼쪽 앞: 초콜릿 분수 수레
+  B(-4.3,.45,-6.1,1.8,.9,.95,0x8a5a3c);B(-4.3,.92,-6.1,1.9,.06,1.05,0xfaf4ea);block(-4.3,-6.1,1.8,.95)
+  for(const [y,sz] of [[1.05,.95],[1.45,.62],[1.78,.36]]){B(-4.3,y,-6.1,sz,.08,sz,0xc0c4c8);B(-4.3,y+.05,-6.1,sz-.06,.03,sz-.06,0x5a2e14);B(-4.3,y-.16,-6.1,sz-.1,.28,sz-.1,0x6b3a1e)}
+  B(-4.3,1.4,-6.1,.08,.9,.08,0xc0c4c8);B(-4.3,2.0,-6.1,.18,.14,.18,0x5a2e14)
+  for(let k=0;k<10;k++)B(-5.05+k*.17,1.0,-5.72,.12,.12,.12,fruit[k%5])
+  // 오른쪽 앞: 뻥튀기 아이스크림 판매대(냉동고 + 뻥튀기 탑)
+  counter(4.3,-6.3,3.4,0x6b3a1e);B(4.9,1.12,-6.3,1.9,.08,.8,0xcfeefc);for(let k=0;k<4;k++)B(4.2+k*.45,1.1,-6.3,.36,.05,.6,[0xfff1c4,0xffb3c9,0x8b5a3c,0xa6e3a1][k])
+  for(let t=0;t<2;t++)for(let j=0;j<8;j++)B(2.95+t*.6,1.1+j*.045,-6.35,.48,.035,.48,0xf1dba0)
+  boothSign('MENU','과일 퐁듀 · 뻥튀기 아이스크림 · 음료',4.3,2.85,-8.46,3.7,['#4a2512','#c8843a'])
+  // 오른쪽 벽 선반: 뻥튀기와 과일 병
+  for(let r=0;r<2;r++){B(6.3,2.2+r*.8,-3,.3,.05,3.4,0x8a5a3c);for(let k=0;k<6;k++){const z=-4.4+k*.56;if(k%2)for(let j=0;j<5;j++)B(6.12,2.25+r*.8+j*.04,z,.4,.035,.42,0xf1dba0);else{B(6.25,2.4+r*.8,z,.18,.3,.18,fruit[(k+r)%5]);B(6.25,2.58+r*.8,z,.14,.06,.14,0xfaf4ea)}}}
+  boothSign('☕ CAFE 뻥!','',-6.33,3.25,1,3,bo.c,Math.PI/2)
  }
  if(K==='karaoke'){
   darkFloor(0x2a1f45)
   B(3.9,2.5,-8.42,4.2,2.4,.12,0x111018);boothSign('♪ 늘푸름제의 밤 ♬','다 같이 노래해요!',3.9,2.5,-8.34,3.9,['#3a1c7a','#ff5fa8'])
   for(const x of [1.5,6.2]){B(x,.9,-7.9,.6,1.8,.5,0x1c1c24);B(x,1.4,-7.64,.36,.36,.02,0x4a4a5a);B(x,.7,-7.64,.28,.28,.02,0x4a4a5a);block(x,-7.9,.6,.5)}
   for(const x of [2.8,5.0]){B(x,.04,-5.6,.4,.06,.4,0x333);B(x,.8,-5.6,.05,1.5,.05,0x888);B(x,1.58,-5.6,.12,.16,.12,0x222)}
-  for(const s of [-1,1]){B(s*5.7,.4,.5,1.1,.8,6.6,s<0?0x7b4dff:0xff5fa8);B(s*6.1,1,.5,.35,1.2,6.6,s<0?0x6a3de0:0xe84f94);block(s*5.7,.5,1.1,6.6)
+  for(const s of [-1,1]){B(s*5.7,.4,.5,1.1,.8,6.6,s<0?0x7b4dff:0xff5fa8);for(const z of [-2,-.6,.8,2.2,3.4])seatSpot(s*5.6,z,.8,s*Math.PI/2);B(s*6.1,1,.5,.35,1.2,6.6,s<0?0x6a3de0:0xe84f94);block(s*5.7,.5,1.1,6.6)
    for(const z of [-1.6,2.6]){B(s*4.1,.42,z,1.2,.08,1.4,0x26213a);B(s*4.1,.2,z,.2,.4,.2,0x26213a);block(s*4.1,z,1.2,1.4);cup(s*4.1-.25,.46,z,0xff5fa8);cup(s*4.1+.25,.46,z+.3,0x3fd0c9)}}
   B(0,5.05,1,.06,.6,.06,0xcccccc);B(0,4.6,1,.5,.5,.5,0xd8dfe6);for(let k=0;k<14;k++)B(Math.sin(k*2.4)*4.6,.014,Math.cos(k*1.7)*5.5,.5,.006,.5,[0xff5fa8,0x3fd0c9,0xffd23f,0x7b4dff][k%4])
  }
@@ -167,7 +195,7 @@ function boothRoom(i){
  if(K==='cinema'){
   darkFloor(0x2a1d26)
   B(3.9,2.55,-8.44,4.9,3,.08,0x0c0c10);boothSign('NOW SHOWING','꾸꾸의 영화관',3.9,2.55,-8.38,4.5,['#f5f0e0','#ffe3a6'])
-  for(const z of [-3.4,-1.6,.2,2,3.8])for(const s of [-1,1]){for(let k=0;k<6;k++){const x=s*(2.1+k*.72);B(x,.45,z,.62,.12,.58,0x9b1d2a);B(x,.86,z+.3,.62,.78,.1,0x9b1d2a);B(x,.3,z,.62,.6,.5,0x5a0f17)}block(s*3.9,z+.1,4.4,.6)}
+  for(const z of [-3.4,-1.6,.2,2,3.8])for(const s of [-1,1]){for(let k=0;k<6;k++){const x=s*(2.1+k*.72);seatSpot(x,z,.51,0);B(x,.45,z,.62,.12,.58,0x9b1d2a);B(x,.86,z+.3,.62,.78,.1,0x9b1d2a);B(x,.3,z,.62,.6,.5,0x5a0f17)}block(s*3.9,z+.1,4.4,.6)}
   B(-4.9,.55,6.2,1.6,1.1,.9,0xd32f2f);for(let k=0;k<6;k++)B(-5.6+k*.28,.55,5.74,.13,1.1,.02,k%2?0xffffff:0xd32f2f);B(-4.9,1.35,6.2,1.4,.5,.75,0xffe08a);for(let k=0;k<4;k++)B(-5.4+k*.33,1.75,6.2,.22,.3,.22,0xd32f2f);block(-4.9,6.2,1.6,.9)
   B(4.6,.5,6.2,1.2,1,.8,0x333);B(4.6,1.15,6.2,.7,.3,.6,0x555);B(4.6,1.15,5.88,.22,.22,.04,0xbfe6ff);block(4.6,6.2,1.2,.8)
   wallSign('🍿 팝콘',-4.9,3.3,1.8,['#d32f2f','#ffb74d'])

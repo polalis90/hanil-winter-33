@@ -1,5 +1,6 @@
-"""7차: 1·2학년 반별 부스 꾸미기.
-간판·복도 명패, 열린 부스의 책상 정리, 가운데 통로로 앞뒤 이동과 나가기, 부스 대사를 검사한다."""
+"""7차: 1·2학년 반별 부스 꾸미기와 앉기.
+간판·복도 명패, 카페·시설 부스의 책상 정리, 가운데 통로로 앞뒤 이동과 나가기, 부스 대사,
+의자·소파·극장 좌석에 앉고 일어서기를 검사한다."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import os
@@ -30,5 +31,17 @@ with sync_playwright() as q:
   assert v['talk'],(i,v)
   assert (v['desks']==0)==v['open'],(i,v)          # 열린 부스만 책상을 치운다
  assert res['plaques']['12']>=8 and res['plaques']['18']>=8,res['plaques']
+ sit=t.evaluate("""()=>{const out={}
+  // [장소, 서 있을 곳] : 카페 의자(2-8), 교실 책상 의자(3-1), 학생 쉼터 소파(3학년 복도), 영화관 좌석(2-3), 노래방 소파(1-2)
+  for(const [i,x,z] of [[71,1.9,.5],[55,1.6,5.3],[59,-5.3,4.9],[66,1.5,.3],[47,4.6,.8]]){build(i);crowd.clear();crowdSpots.length=0;p.set(x,0,z);frame(last+40)
+   const label=$('jump').textContent;jump();const seated=!!sitAt,y=p.y,label2=(frame(last+40),$('jump').textContent)
+   keys={ArrowLeft:true};frame(last+40);keys={};const stood=!sitAt&&Math.hypot(p.x-x,p.z-z)<.5
+   out[i]={label,seated,label2,stood,y:+y.toFixed(2),seats:seatSpots.length}}
+  build(10);p.set(0,0,1.5);frame(last+40);out.corridor=$('jump').textContent
+  return out}""")
+ for i,v in sit.items():
+  if i=='corridor':assert v=='점프',sit;continue
+  assert v['label']=='앉기' and v['seated'] and v['label2']=='일어서기' and v['stood'],(i,v)
  assert not errors,errors
+ print('sit ok',sit)
  print('booths ok',{i:(v['signs'],v['desks']) for i,v in out.items()},res['plaques'])
