@@ -125,12 +125,12 @@ items.forEach(([x,y,z,a,b,c,col,angle=0],k)=>{o.position.set(x,y,z);o.scale.set(
 const limbs=[]
 for(let s of [-1,1]){
 for(let j=0;j<26;j++){
-const edge=j%3,z=j<6?-6+j*4.15:edge===0?24+rnd()*7:edge===1?rnd()*34-6:-1+rnd()*24,x=s*(j<6?4.35+rnd()*.7:edge===0?rnd()*28:edge===1?25+rnd()*6:21+rnd()*3),height=6+rnd()*4
+const edge=j%3,z=j<6?-6+j*4.15:edge===0?24+rnd()*7:s>0?14+rnd()*14:edge===1?rnd()*34-6:-1+rnd()*24,x=s*(j<6?4.35+rnd()*.7:edge===0?rnd()*28:edge===1?25+rnd()*6:21+rnd()*3),height=6+rnd()*4
 limbs.push([x,height/2,z,.55,height,.6,0x583826,s*.085])
 for(let q of [-1,1]){
 limbs.push([x+q*.97,height*.68,z,.29,4.6,.27,0x69402a,-q*.64])
 for(let m=0;m<7;m++)foliage.push([x+q*1.9+rnd()*2-1,height*.89+rnd()*2,z+rnd()*4-2,1.3+rnd(),1+rnd(),1.8,[0x16462e,0x49772c,0x296135,0x789737,0x154c3a][m%5]])}}
-for(let j=0;j<480;j++){const bed=j%3,x=s*(bed===0?2.2+rnd()*1.6:bed===1?3+rnd()*25:22+rnd()*8),z=bed===0?rnd()*25-8:bed===1?-7.6+rnd()*1.8:rnd()*30-4,sz=.17+rnd()*.59
+for(let j=0;j<480;j++){const bed=j%3,x=s*(bed===0?2.2+rnd()*1.6:bed===1?3+rnd()*25:22+rnd()*8),z=bed===0?rnd()*25-8:bed===1?-7.6+rnd()*1.8:s>0?14+rnd()*12:rnd()*30-4,sz=.17+rnd()*.59
 foliage.push([x,.06,z,sz,sz*.86,sz,[0x204722,0x577327,0x355b25,0x788a34][j%4]])
 if(j%4===0||bed===1&&j%2)foliage.push([x,sz*.83,z,.11,.14,.11,bed===1?[0xd9344a,0xff8fb0,0xffca43][j%3]:j%8?0xffca43:0xffefbf])}}
 scatter(poly,foliage);scatter(bark,limbs)
