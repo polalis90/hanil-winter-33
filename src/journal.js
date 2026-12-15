@@ -164,6 +164,7 @@ function drawMap(canvas){
  const front=doors[idx]||([54,59].includes(idx)?hallRooms(idx).map((id,k)=>[(k-1.5)*5,id]):[])
  for(let [x,n] of front)mark(x,-4.5,visited.has(n)?'▪':'□','#a1ebcf')
  for(let [x] of rear[idx]||[])mark(x,7,'□','#ffc66b')
+ for(let [z,n] of sideRooms[idx]||[])mark((idx===41?-1:1)*(w-.45),z,visited.has(n)?'▪':'□','#ffcf5a')
  for(let [x,,sign] of flights[idx]||[])mark(x,-7.4,sign>0?'↑':'↓','#ffffff')
  if([1,5].includes(idx))mark(0,-7,'↑','#fff')
  if(idx===0)mark(0,-7.4,'□','#b8efd5');

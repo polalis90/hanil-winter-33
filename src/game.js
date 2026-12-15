@@ -366,6 +366,18 @@ function leave(reverse=true){
 $('exitRoom').onclick=leave
 // 사무용 PC 책상(교무실·행정실): 책상 위 모니터는 의자 쪽(+z)을 본다
 function deskPc(x,z){desk(x,z,wood,0x272937);B(x,1.2,z,.12,.64,.1,ink);B(x,1.55,z,1.56,.93,.14,0x272937);B(x,1.55,z+.086,1.42,.79,.05,0x9fc8e6);for(let j=0;j<3;j++)B(x-.2+j*.1,1.4+.12*j,z+.12,.8-j*.08,.06,.02,[teal,0xf4efe4,blue][j]);B(x,.94,z+.29,.8,.05,.24,ink)}
+// 옆문 눈에 띄게: 문틀 금빛 테두리와 등, 천장에 매단 정면 안내판, 바닥 금빛 화살표 발판
+function sideDoor(side,z,name,k){
+ const x=side*(w-.62),gold=0xffcf5a
+ B(x,3.42,z,.08,.14,2.75,gold);for(let e of [-1,1])B(x,1.72,z+e*1.3,.08,3.44,.14,gold)
+ B(x-side*.08,3.7,z,.16,.12,.5,0xfff2b8)
+ const sx=side*.75,sy=k?4.25:3.6
+ for(let e of [-1,1])B(sx+e*.95,(sy+5.3)/2,z+.9,.03,5.3-sy,.03,ink)
+ label((side<0?'← ':'')+name+(side>0?' →':''),sx,sy,z+.9,2.3,'#785537')
+ for(let j=0;j<3;j++)B(side*(.75+j*.55),.035,z,.3,.03,.9,gold,0)
+ for(let j=0;j<3;j++)for(let e of [-1,1])B(side*(.68+j*.55)+side*.05,.04,z+e*.22,.32,.03,.1,0x8a5a10)
+ B(side*(w-1.05),.03,z,1.1,.04,2.4,0xffbf54)
+}
 function office(side,z,name,color){
 let x=side*(w-.53),a=-side*Math.PI/2
 B(x,1.69,z,.19,3.38,2.72,color);B(x-side*.13,1.59,z,.13,3.18,2.37,0xe6dbc3)
@@ -383,6 +395,7 @@ B(s*5.48,.025,2,1.12,.04,8,teal)
 label(s<0?'← 행정실 · 교장실 · 도서관 가는 길':'보건간호과 →',s*3.24,3.91,-5.3,3.25,s<0?'#724c32':'#143c87')
 }
 }
+if(sideRooms[i])sideRooms[i].forEach(([z,id],k)=>sideDoor(i===41?-1:1,z,names[id],k))
 if(i===41){office(-1,2,'행정실',wood);office(-1,-3,'교장실',wood);label('행정실  ←',-1.96,2.99,.3,2.35,'#785537');label('교장실  ←',-1.96,2.99,-4.9,2.35,'#785537')}
 if(i===2){office(1,1,'취업지원',wood);office(1,-4,'산학협력실',wood);label('취업지원 · 산학협력실  →',1.94,3.2,-2,2.65,'#275245')}
 }
@@ -622,7 +635,7 @@ B(0,top+.024,-7.8,3.7,.04,1.45,teal)
 const quiz=/*@@QUIZ@@*/[]
 /*@@JOURNAL@@*/
 /*@@REWARDS@@*/
-function update(){let bonus=missions.has(idx);$('score').textContent='★ '+got.size+'/33  ◆ '+seals.size+'/8';$('hint').textContent=star.visible&&starsQuiz.includes(idx)?'금빛 별에 다가가 일반 퀴즈를 풀어요':bonus?(star.visible?'파란 수정을 누르거나 가까이 가세요':'도장 획득 · 지도에서 다음 미션 찾기'):doors[idx]?floorGuide[idx]:idx===73||idx===74?'나가기 · 4층 학생 쉼터':(juniors.includes(idx)||seniors.includes(idx)||lower.includes(idx)||year2.includes(idx))?'나가기 · 교실 복도로 돌아가기':idx===3?'계단 · 2층 3학년 5~8반　노란 발판 · 1층 복도':idx===42?'↑ 반대편 문으로 나가면 3학년 5~8반':idx===75?'민원 창구 뒤에서 직원분들이 일하고 있어요 · 나가기는 뒤쪽':idx===76?'교장실 · 소파 옆으로 걸어 둘러보세요 · 나가기는 뒤쪽':idx===77?'왼쪽은 조용한 독서 공간 · 나가기는 뒤쪽':idx===78?'보건의료행정실 · 상담 창구와 피부 관리 공간':idx>=42?'나가기 · 2층 복도로 돌아가기':idx===1?'← 행정실·교장실·도서관 가는 길　↑ 계단　간호과 →':[3,6,7,8].includes(idx)&&!star.visible?'뒤쪽 노란 발판으로 돌아가세요':!star.visible?('민트색 발판  ·  '+names[nextRoom(idx)]):bonus?'파란 수정을 누르거나 가까이 가세요':star.position.x>1?'오른쪽 별빛을 모으세요':star.position.x< -1?'왼쪽 별빛을 모으세요':'↑ 길게 눌러 별빛을 모으세요'}
+function update(){let bonus=missions.has(idx);$('score').textContent='★ '+got.size+'/33  ◆ '+seals.size+'/8';$('hint').textContent=star.visible&&starsQuiz.includes(idx)?'금빛 별에 다가가 일반 퀴즈를 풀어요':bonus?(star.visible?'파란 수정을 누르거나 가까이 가세요':'도장 획득 · 지도에서 다음 미션 찾기'):doors[idx]?floorGuide[idx]:idx===73||idx===74?'나가기 · 4층 학생 쉼터':(juniors.includes(idx)||seniors.includes(idx)||lower.includes(idx)||year2.includes(idx))?'나가기 · 교실 복도로 돌아가기':idx===3?'계단 · 2층 3학년 5~8반　노란 발판 · 1층 복도':idx===42?'↑ 반대편 문으로 나가면 3학년 5~8반':idx===41?'← 왼쪽 금빛 문 · 행정실 · 교장실':idx===2&&!star.visible?'오른쪽 금빛 문 · 산학협력실 →':idx===75?'민원 창구 뒤에서 직원분들이 일하고 있어요 · 나가기는 뒤쪽':idx===76?'교장실 · 소파 옆으로 걸어 둘러보세요 · 나가기는 뒤쪽':idx===77?'왼쪽은 조용한 독서 공간 · 나가기는 뒤쪽':idx===78?'보건의료행정실 · 상담 창구와 피부 관리 공간':idx>=42?'나가기 · 2층 복도로 돌아가기':idx===1?'← 행정실·교장실·도서관 가는 길　↑ 계단　간호과 →':[3,6,7,8].includes(idx)&&!star.visible?'뒤쪽 노란 발판으로 돌아가세요':!star.visible?('민트색 발판  ·  '+names[nextRoom(idx)]):bonus?'파란 수정을 누르거나 가까이 가세요':star.position.x>1?'오른쪽 별빛을 모으세요':star.position.x< -1?'왼쪽 별빛을 모으세요':'↑ 길게 눌러 별빛을 모으세요'}
 const pad=$('pad'),cv=r.domElement,modal=$('modal')
 function clear(){keys={};jx=jz=0;drag=null;$('stick').style.transform=''}
 $('reset').onclick=()=>{yaw=0;tilt=idx?.28:.12}
