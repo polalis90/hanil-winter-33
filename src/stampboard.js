@@ -51,7 +51,7 @@ function prologue(){
   ['◆ 수정 도장 8개 받는 법','파란 <b>수정</b>을 누르거나 가까이 가면 문제가 나와요. <b>1문제만 맞히면 도장 쾅!</b> 힌트와 <b>🔄 다른 문제로 바꾸기</b>도 있어요.<ul class="places">'+places.map(t=>'<li>'+t+'</li>').join('')+'</ul>지도의 <b>도장 여행</b>을 누르면 다음 수정으로 바로 가요(지름길).'],
   ['🌟 북극성 엔딩과 인증서','별빛 <b>33개</b> + 수정 도장 <b>8개</b>를 모두 모으면 <b>북극성 엔딩</b>이 열리고 <b>탐험가 인증서</b>를 받아요. 인증서에는 <b>완료 시각</b>이 찍혀요.<br>오른쪽 아래 <b>💾 저장</b>을 누르면 나중에 이어서 할 수 있어요.'],
   ['🎁 선착순 20명 간식 선물','<div class="gift">'+giftNote.replace('🎁 ','')+'</div>인증서 이미지를 저장해 두거나 인증서 화면을 열어 보여 주세요.'],
-  ['🧭 탐험 팁','방향키를 길게 눌러 걷고 화면을 끌어 둘러보세요. 지도에서 장소를 고르거나 계단으로 이동해요.<br>🍃 루미·수첩·도장 여행의 <b>지름길(바로 이동)은 5번까지</b>예요. 그다음엔 길 힌트를 알려 줘요.<br>💺 의자 근처에서 <b>앉기</b> 버튼이나 의자를 누르면 앉을 수 있어요.<br>🌿 미니맵 아래 <b>루미</b>를 눌러 보물상자를 찾고 친구와 사진을 남겨요.<br>✦ 수첩의 <b>축제 기획단</b>에서 나만의 기획 카드를 만들어 보세요.']
+  ['🧭 탐험 팁','방향키를 길게 눌러 걷고 화면을 끌어 둘러보세요. 계단과 문으로 걸어서 이동해요.<br>🍃 루미·지도·수첩의 <b>바로 이동(지름길)은 합쳐서 5번까지</b>예요. 그다음엔 길 힌트를 알려 줘요.<br>💺 의자 근처에서 <b>앉기</b> 버튼이나 의자를 누르면 앉을 수 있어요.<br>🌿 미니맵 아래 <b>루미</b>를 눌러 보물상자를 찾고 친구와 사진을 남겨요.<br>✦ 수첩의 <b>축제 기획단</b>에서 나만의 기획 카드를 만들어 보세요.']
  ]
  wrap.innerHTML='<div class="slides">'+slides.map(([t,b],k)=>'<div class="slide'+(k?'':' on')+'"><b>'+t+'</b><p>'+b+'</p></div>').join('')+'</div><div class="slideNav"><button type="button" data-prev>◀ 이전</button><span class="dots">'+slides.map((_,k)=>'<i'+(k?'':' class="on"')+'></i>').join('')+'</span><button type="button" data-next>다음 ▶</button></div>'
  let at=0;const show=k=>{at=Math.max(0,Math.min(slides.length-1,k));wrap.querySelectorAll('.slide').forEach((e,j)=>e.classList.toggle('on',j===at));wrap.querySelectorAll('.dots i').forEach((e,j)=>e.classList.toggle('on',j===at))

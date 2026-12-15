@@ -125,7 +125,7 @@ function openBook(){
  for(const [id,list] of [['stamps',stamps],['regularList',starsQuiz]]){
   const dest=$(id);dest.replaceChildren()
   for(const k of list){
-   const el=button((solved(k)?'✓ ':id==='stamps'?'◇ ':'☆ ')+(names[k].startsWith(floorOf(k)+'층')?names[k]:floorOf(k)+'층 '+names[k]),()=>travel(k))
+   const el=button((solved(k)?'✓ ':id==='stamps'?'◇ ':'☆ ')+(names[k].startsWith(floorOf(k)+'층')?names[k]:floorOf(k)+'층 '+names[k]),()=>warpTo(k,()=>book.close()))
    if(solved(k))el.classList.add('earned')
    dest.append(el)
   }
@@ -149,14 +149,14 @@ function menu(){
  clear()
  const list=$('list');list.replaceChildren()
  $('title').textContent='모험 지도'
- $('location').textContent=(idx?floorName(idx)+' · ':'')+names[idx]+'　'+visited.size+'/'+locations.length+'곳 방문'
+ $('location').textContent=(idx?floorName(idx)+' · ':'')+names[idx]+'　'+visited.size+'/'+locations.length+'곳 방문　·　'+(warps<WARP_MAX?'바로 이동 '+(WARP_MAX-warps)+'번 남음':'바로 이동을 다 썼어요(누르면 힌트)')
  drawMap($('largeMap'))
  for(const [n,rooms] of floors.entries()){
   const title=document.createElement('h4')
   title.textContent=(n===6?'별관 (급식소 · CU · 대강당)':n?n+'층':'야외')+'　'+rooms.filter(k=>visited.has(k)).length+'/'+rooms.length
   list.append(title)
   for(const k of rooms){
-   const el=button((k===idx?'● ':visited.has(k)?'✓ ':'○ ')+names[k]+(starAt(k)>=0?(got.has(starAt(k))?' ★':starsQuiz.includes(k)?' ？':' ☆'):missions.has(k)?(seals.has(k)?' ◆':' ◇'):''),()=>travel(k))
+   const el=button((k===idx?'● ':visited.has(k)?'✓ ':'○ ')+names[k]+(starAt(k)>=0?(got.has(starAt(k))?' ★':starsQuiz.includes(k)?' ？':' ☆'):missions.has(k)?(seals.has(k)?' ◆':' ◇'):''),()=>warpTo(k,()=>modal.close(),$('location')))
    if(visited.has(k))el.classList.add('seen')
    if(idx===k)el.classList.add('current')
    list.append(el)
@@ -201,7 +201,7 @@ function drillList(){
  for(const id of stamps){
   const title=document.createElement('h3');title.textContent=names[id];grid.append(title)
   if(!seals.has(id)){
-   grid.append(button('수정 도장부터 받기 →',()=>{$('study').close();travel(id)}));continue
+   grid.append(button('수정 도장부터 받기 →',()=>warpTo(id,()=>$('study').close())));continue
   }
   const row=document.createElement('div')
   quiz.map((q,i)=>q.room===id?i:-1).filter(k=>k>=0).forEach((k,i)=>{
@@ -214,9 +214,13 @@ function drillList(){
  $('study').showModal()
 }
 $('endStudy').onclick=()=>{$('study').close();openBook()}
+// 15차: 지도·수첩 목록의 장소 이동도 루미 지름길과 같은 5번을 쓴다. 다 쓰면 힌트만(기획단 장면 이동은 이야기라 제외)
+function warpTo(k,close,hintEl){if(k===idx){close();toast('✨ 바로 이곳에 있어요! 주위를 둘러보세요',true);return}
+ if(warps<WARP_MAX){close();guidedGo(k);return}
+ const t='💡 지름길 5번을 다 썼어요. 걸어서 가 보세요 · '+wayHint(k);if(hintEl)hintEl.textContent=t;toast(t,true)}
 function guidedGo(k){if(k===idx){toast('✨ 바로 이곳에 있어요! 주위를 둘러보세요',true);return true}if(warps>=WARP_MAX)return false;warps++;travel(k);save();toast('🍃 루미의 지름길　남은 횟수 '+(WARP_MAX-warps)+' / '+WARP_MAX,true);return true}
 function wayHint(k){
  if(k>=79)return '별관 '+names[k]+' · 잔디광장 오른쪽 별관'+(k===81?' · 급식소 바로 앞 바깥 계단으로 2층에 올라가요':k===79?' · 본관 쪽 첫 번째 문이에요':' · 계단 지나 오른쪽 통유리 가게예요')+(k===81?' (별빛은 무대 위!)':'')
  const via=previous(k),f=floorOf(k)
- return (names[k].startsWith(f+'층')?'':f+'층 ')+names[k]+(booths[k]?' · '+booths[k].name:'')+(via!==k&&names[via]?' · '+names[via]+'에서 들어가요':'')+' · 지도에서 층을 보고 계단으로 가 보세요'
+ return (f?names[k].startsWith(f+'층')?'':f+'층 ':'야외 ')+names[k]+(booths[k]?' · '+booths[k].name:'')+(via!==k&&names[via]?' · '+names[via]+'에서 들어가요':'')+' · 지도에서 층을 보고 계단으로 가 보세요'
 }
