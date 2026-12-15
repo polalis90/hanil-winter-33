@@ -435,11 +435,52 @@ function takeFlight(f){
  hero.rotation.y=yaw
 }
 
+const frameCol=0x76858d
+function pane(x,y,z,a,b,ry=0){const m=new T.Mesh(new T.PlaneGeometry(a,b),new T.MeshBasicMaterial({color:0xd6eef8,transparent:true,opacity:.14,depthWrite:false,side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;world.add(m)}
+function openings(i,keep){
+ const list=[]
+ for(let x=-w+1;x<w;x+=2){const k=Math.round((x+w-1)/2)
+  if(k%5>0&&k%5<3&&Math.abs(x)<w-2&&keep.every(d=>Math.abs(x-d)>2.9)){const l=list.at(-1);if(l&&Math.abs(l[1]-(x-1))<.01)l[1]=x+1;else list.push([x-1,x+1])}}
+ return list}
+function backWall(zb,list,sill,head,top,col){
+ B(0,(sill-.05)/2,zb,2*w,sill+.05,.2,col);B(0,(head+top)/2,zb,2*w,top-head,.2,col)
+ let a=-w;for(const [x0,x1] of [...list,[w,w]]){if(x0>a+.01)B((a+x0)/2,(sill+head)/2,zb,x0-a,head-sill,.2,col);a=x1}
+ for(const [x0,x1] of list){const c=(x0+x1)/2,m=(sill+head)/2
+  B(c,sill,zb-.17,x1-x0+.12,.07,.4,0xf7f3ea);B(c,head,zb-.08,x1-x0,.1,.16,frameCol);B(c,head-.62,zb-.08,x1-x0,.06,.1,frameCol)
+  for(let x=x0;x<=x1+.01;x+=2)B(x,m,zb-.08,.1,head-sill,.16,frameCol)
+  pane(c,m,zb,x1-x0,head-sill)}}
+function curtain(s,top){const x=s*(w-.1),d=17.3
+ B(x,.1,0,.3,.24,d,frameCol);B(x,top-.14,0,.3,.28,d,frameCol);B(x,1.05,0,.14,.07,d,frameCol);B(x,top*.66,0,.14,.08,d,frameCol)
+ for(let z=-d/2;z<=d/2+.01;z+=d/6)B(x,top/2,z,.22,top,.16,frameCol)
+ pane(x,top/2,0,d,top,Math.PI/2)}
+function scenery(i){
+ const f=Math.max(2,floorOf(i)),g=-(f-1)*4.2-.32;let seed=i*977+31
+ const rn=()=>(seed=seed*16807%2147483647)/2147483647
+ B(0,g,12,2*w+150,.2,110,0x9cc97b)
+ B(0,g+.11,16,2*w+150,.02,3.2,0xd9cba8);for(const s of [-1,1])B(s*(w+9),g+.11,0,3.2,.02,60,0xd9cba8)
+ const greens=[0x4f8d4b,0x3f7b45,0x67a35a,0x5a9a66,0x7bb36a]
+ const tree=(x,z)=>{const tall=rn()<.35,h=(tall?5:2.2)+rn()*2.5+(f-2)*1.2,c=tall?1.5+rn():2+rn()*1.6,col=greens[rn()*5|0]
+  B(x,g+h/2,z,.4,h,.4,0x7b5a3c)
+  if(tall){B(x,g+h+.6,z,c,c*1.7,c,col);B(x,g+h+c*1.2+.4,z,c*.6,c*.9,c*.6,col)}
+  else{B(x,g+h+c*.35,z,c,c*.85,c,col);B(x,g+h+c*.9,z,c*.62,c*.55,c*.62,greens[(rn()*5|0)])}}
+ for(let n=0;n<70;n++){
+  if(n%3<2){const x=(rn()*2-1)*(w+28),z=11+rn()*34;if(Math.abs(z-16)>2.2)tree(x,z)}
+  else{const s=rn()<.5?-1:1,x=s*(w+3+rn()*26),z=-26+rn()*66;if(Math.abs(Math.abs(x)-w-9)>2.2)tree(x,z)}}
+ for(let n=0;n<24;n++){const x=(rn()*2-1)*(w+30),z=10+rn()*30;B(x,g+.45,z,1.3,.9,1.1,greens[n%5])}
+ for(let k=-4;k<=4;k++){const H=-g+2+rn()*7;B(k*(w/2+12),g+H/2,78+rn()*8,w+30,H,14,rn()<.5?0x86b68b:0x79a985)}
+ for(const s of [-1,1])for(let k=-2;k<=3;k++){const H=-g+2.5+rn()*6;B(s*(w+70+rn()*8),g+H/2,k*22,14,H,26,0x86b28f)}
+ for(let k=-5;k<=5;k++){const H=-g+8+rn()*8;B(k*(w/2+18),g+H/2,108,w/2+30,H,10,0xa6c2cc)}
+ for(let n=0;n<16;n++){const back=n%2,x=back?(rn()*2-1)*(w+50):(rn()<.5?-1:1)*(w+30+rn()*40),z=back?55+rn()*40:-30+rn()*70,y=9+rn()*7,a=4+rn()*5
+  B(x,y,z,a,1.1,a*.55,0xffffff);B(x+a*.2,y+.6,z,a*.5,.9,a*.4,0xfbfdff)}
+}
+
 function schoolHall(i){
 const first=i===43,rooms=hallRooms(i)
+const wins=openings(i,[0])
 for(let s of [-1,1]){
- B(0,2.6,s*8.7,w*2,5.3,.2,white);B(0,.73,s*8.53,w*2,1.46,.1,0xb6d8bd)
- B((w-.1)*s,2.6,0,.2,5.3,17,0xf5eddf)}
+ if(s<0)B(0,2.6,s*8.7,w*2,5.3,.2,white);B(0,.73,s*8.53,w*2,1.46,.1,0xb6d8bd)
+ curtain(s,5.3)}
+backWall(8.7,wins,1.78,4.22,5.3,white);scenery(i)
 if(first)B(0,-.1,0,w*2,.2,18,0xf5ecde)
 else{
  B(0,-.1,3.75,w*2,.2,10.5,0xe6ba90)
@@ -448,7 +489,7 @@ else{
 }
 B(0,5.4,0,w*2,.2,18,white)
 for(let x=-w+1;x<w;x+=2){
- if(first||x<10)B(x,.01,0,.02,.012,17,0xc4ae97);B(x,3,8.3,1.82,2.44,.12,glass)
+ if(first||x<10)B(x,.01,0,.02,.012,17,0xc4ae97);if(!wins.some(([a,b])=>x>a&&x<b))B(x,3,8.3,1.82,2.44,.12,glass)
  if(x%4===0)B(x,5.26,0,1.2,.09,3,white)}
 rooms.forEach((id,j)=>{
  let x=(j-(rooms.length-1)/2)*5
@@ -512,12 +553,14 @@ function corridor(i){
  B((start+w)/2,-.11,-5.25,w-start,.2,7.5,floor)
  B(0,5.43,0,2*w,.22,18,white)
  for(let s of [-1,1]){
-  B(0,2.65,s*8.72,2*w,5.4,.2,white)
-  B(s*w,2.65,0,.22,5.4,17.4,0xf6e9d5)
+  if(s<0)B(0,2.65,s*8.72,2*w,5.4,.2,white)
+  curtain(s,5.4)
   B(0,.7,s*8.53,2*w,1.4,.15,0xa4c5af)
  }
+ const wins=openings(i,rear[i].map(d=>d[0]))
+ backWall(8.72,wins,1.55,4.05,5.4,white);scenery(i)
  for(let x=-w+1;x<w;x+=2){
-  B(x,2.8,8.38,1.92,2.5,.09,glass)
+  if(!wins.some(([a,b])=>x>a&&x<b))B(x,2.8,8.38,1.92,2.5,.09,glass)
   B(x,.001,3.6,.018,.005,10,0xd2c5b3)
   if(Math.round(x)%4===1||Math.round(x)%4===-1)B(x,5.27,1,1.18,.08,3,white)
  }
@@ -624,7 +667,7 @@ setPals([])
 if(party)badge.textContent=party+' · 친구 찾는 중'
 space=i?1.28:1.16
 world.scale.set(space,1,space);treasures.scale.set(space,1,space);star.scale.set(1/space,1,1/space);forest.scale.set(space,1,space)
-world.children.forEach(m=>{if(m.isInstancedMesh)m.dispose();else{m.geometry.dispose();m.material.map.dispose();m.material.dispose()}});world.clear();forest.visible=!i;scene.background.set(i?0xb4d5e6:0x142e39);scene.fog=i?null:new T.FogExp2(0x103126,.025);sun.intensity=i?1.75:1.1;boxes=[];walls=[];idx=i;arrived(i);w=i===10?23:i===0?16:[2,5,9,16,22,24,31,41].includes(i)?3.25:6.5
+world.children.forEach(m=>{if(m.isInstancedMesh)m.dispose();else{m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}});world.clear();forest.visible=!i;scene.background.set(i?0xb4d5e6:0x142e39);scene.fog=i?null:new T.FogExp2(0x103126,.025);sun.intensity=i?1.75:1.1;boxes=[];walls=[];idx=i;arrived(i);w=i===10?23:i===0?16:[2,5,9,16,22,24,31,41].includes(i)?3.25:6.5
 p.set(0,0,i?4:11);yaw=h=dy=0;tilt=i?.28:.12;hero.rotation.y=0;const crystal=missions.has(i)
 star.geometry=crystal?gem:original
 star.material.color.set(crystal?0x49eaff:0xffba00)
