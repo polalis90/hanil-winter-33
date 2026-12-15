@@ -25,7 +25,7 @@ with sync_playwright() as q:
  # 지도 목록 장소 이동도 다 쓰면 힌트만(15차)
  t.evaluate('modal.close();menu()');assert '다 썼어요' in t.inner_text('#location')
  t.locator('#list button',has_text='교무실').first.tap();t.wait_for_timeout(150)
- assert t.evaluate('idx===1&&modal.open&&warps===5') and '걸어서' in t.inner_text('#location')
+ assert t.evaluate('idx===1&&modal.open&&warps===5') and '걸어서' in t.inner_text('#list .warpHint')
  t.evaluate("modal.close();book.close()");t.tap('#score');t.wait_for_selector('#journal[open]')
  t.locator('#stamps button').first.tap();t.wait_for_timeout(150);assert t.evaluate('idx===1&&warps===5')
  t.evaluate("book.close()")

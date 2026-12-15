@@ -125,7 +125,7 @@ function openBook(){
  for(const [id,list] of [['stamps',stamps],['regularList',starsQuiz]]){
   const dest=$(id);dest.replaceChildren()
   for(const k of list){
-   const el=button((solved(k)?'✓ ':id==='stamps'?'◇ ':'☆ ')+(names[k].startsWith(floorOf(k)+'층')?names[k]:floorOf(k)+'층 '+names[k]),()=>warpTo(k,()=>book.close()))
+   const el=button((solved(k)?'✓ ':id==='stamps'?'◇ ':'☆ ')+(names[k].startsWith(floorOf(k)+'층')?names[k]:floorOf(k)+'층 '+names[k]),()=>warpTo(k,()=>book.close(),el))
    if(solved(k))el.classList.add('earned')
    dest.append(el)
   }
@@ -156,7 +156,7 @@ function menu(){
   title.textContent=(n===6?'별관 (급식소 · CU · 대강당)':n?n+'층':'야외')+'　'+rooms.filter(k=>visited.has(k)).length+'/'+rooms.length
   list.append(title)
   for(const k of rooms){
-   const el=button((k===idx?'● ':visited.has(k)?'✓ ':'○ ')+names[k]+(starAt(k)>=0?(got.has(starAt(k))?' ★':starsQuiz.includes(k)?' ？':' ☆'):missions.has(k)?(seals.has(k)?' ◆':' ◇'):''),()=>warpTo(k,()=>modal.close(),$('location')))
+   const el=button((k===idx?'● ':visited.has(k)?'✓ ':'○ ')+names[k]+(starAt(k)>=0?(got.has(starAt(k))?' ★':starsQuiz.includes(k)?' ？':' ☆'):missions.has(k)?(seals.has(k)?' ◆':' ◇'):''),()=>warpTo(k,()=>modal.close(),el))
    if(visited.has(k))el.classList.add('seen')
    if(idx===k)el.classList.add('current')
    list.append(el)
@@ -217,7 +217,9 @@ $('endStudy').onclick=()=>{$('study').close();openBook()}
 // 15차: 지도·수첩 목록의 장소 이동도 루미 지름길과 같은 5번을 쓴다. 다 쓰면 힌트만(기획단 장면 이동은 이야기라 제외)
 function warpTo(k,close,hintEl){if(k===idx){close();toast('✨ 바로 이곳에 있어요! 주위를 둘러보세요',true);return}
  if(warps<WARP_MAX){close();guidedGo(k);return}
- const t='💡 지름길 5번을 다 썼어요. 걸어서 가 보세요 · '+wayHint(k);if(hintEl)hintEl.textContent=t;toast(t,true)}
+ const t='💡 지름길 5번을 다 썼어요. 걸어서 가 보세요 · '+wayHint(k)
+ // 목록을 내려 둔 상태에서도 보이도록 누른 버튼 바로 아래에 힌트를 끼운다
+ if(hintEl){const h=document.querySelector('.warpHint')||document.createElement('div');h.className='warpHint';h.textContent=t;hintEl.after(h);h.scrollIntoView({block:'nearest'})}else toast(t,true)}
 function guidedGo(k){if(k===idx){toast('✨ 바로 이곳에 있어요! 주위를 둘러보세요',true);return true}if(warps>=WARP_MAX)return false;warps++;travel(k);save();toast('🍃 루미의 지름길　남은 횟수 '+(WARP_MAX-warps)+' / '+WARP_MAX,true);return true}
 function wayHint(k){
  if(k>=79)return '별관 '+names[k]+' · 잔디광장 오른쪽 별관'+(k===81?' · 급식소 바로 앞 바깥 계단으로 2층에 올라가요':k===79?' · 본관 쪽 첫 번째 문이에요':' · 계단 지나 오른쪽 통유리 가게예요')+(k===81?' (별빛은 무대 위!)':'')
