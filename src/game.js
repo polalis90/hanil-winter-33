@@ -2,7 +2,7 @@ const T=THREE,$=id=>document.getElementById(id),r=new T.WebGLRenderer({antialias
 document.body.append(r.domElement);scene.background=new T.Color(0xa3dafa);scene.add(world,hero,new T.HemisphereLight(0xfffaff,0xffecdc,2.1))
 let sun=new T.DirectionalLight(0xfff4dd,1.75);sun.position.set(-6,10,5);scene.add(sun)
 onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?76:60;cam.updateProjectionMatrix();r.setPixelRatio(Math.min(1.25,devicePixelRatio));r.setSize(innerWidth,innerHeight)};onresize()
-const names=['잔디광장','중앙현관','취업지원·산학협력실 복도','글빛누리 도서관','보건간호과 입구','간호실습실 복도','기초간호실습실 Ⅰ','기초간호실습실 Ⅱ','종합간호실습실','1·2층 연결계단','2층 복도','NCS 요양지원실습실','3층 중앙복도 · 1학년','1-1 교실','다온 학생라운지','가온 입구','가온 창가 복도','가온 스터디카페','4층 중앙복도 · 2학년','4층 PBL실','피트니스센터 입구','피트니스센터','라온 입구','라온 학생라운지','영상크리에이터과 복도','영상편집실 Ⅱ · 부스','방송스튜디오','영상크리에이터실','영상편집실 2 · 편집 교실','5층 중앙복도','무한공방','음악실 입구','음악실','꿈뜰리에 입구','꿈뜰리에','아트홀 입구','아트홀 · 미술실','금융실무실',null,null,null,'행정실·교장실 복도','교무실','1학년 교실 복도','평가실','보건실','위클래스','1-2 교실','1-3 교실','1-4 교실','1-5 교실','1-6 교실','1-7 교실','1-8 교실','3층 3학년 1~4반 · 학생 쉼터','3-1 교실','3-2 교실','3-3 교실','3-4 교실','2층 3학년 5~8반 복도','3-5 교실','3-6 교실','3-7 교실','3-8 교실','2-1 교실','2-2 교실','2-3 교실','2-4 교실','2-5 교실','2-6 교실','2-7 교실','2-8 교실','4층 학생 쉼터','진로실','정보실'],blue=0x164999,white=0xfffdfa,wood=0xb17b52,ink=0x243350,glass=0x98d8ed,pink=0xe6337e,red=0x99283a,teal=0x18c0b0,got=new Set()
+const names=['잔디광장','중앙현관','취업지원·산학협력실 복도','글빛누리 도서관','보건간호과 입구','간호실습실 복도','기초간호실습실 Ⅰ','기초간호실습실 Ⅱ','종합간호실습실','1·2층 연결계단','2층 복도','NCS 요양지원실습실','3층 중앙복도 · 1학년','1-1 교실','다온 학생라운지','가온 입구','가온 창가 복도','가온 스터디카페','4층 중앙복도 · 2학년','4층 PBL실','피트니스센터 입구','피트니스센터','라온 입구','라온 학생라운지','영상크리에이터과 복도','영상편집실 Ⅱ · 부스','방송스튜디오','영상크리에이터실','영상편집실 2 · 편집 교실','5층 중앙복도','무한공방','음악실 입구','음악실','꿈뜰리에 입구','꿈뜰리에','아트홀 입구','아트홀 · 미술실','금융실무실',null,null,null,'행정실·교장실 복도','교무실','1학년 교실 복도','평가실','보건실','위클래스','1-2 교실','1-3 교실','1-4 교실','1-5 교실','1-6 교실','1-7 교실','1-8 교실','3층 3학년 1~4반 · 학생 쉼터','3-1 교실','3-2 교실','3-3 교실','3-4 교실','2층 3학년 5~8반 복도','3-5 교실','3-6 교실','3-7 교실','3-8 교실','2-1 교실','2-2 교실','2-3 교실','2-4 교실','2-5 교실','2-6 교실','2-7 교실','2-8 교실','4층 학생 쉼터','진로실','정보실','행정실','교장실','산학협력실','보건의료행정실'],blue=0x164999,white=0xfffdfa,wood=0xb17b52,ink=0x243350,glass=0x98d8ed,pink=0xe6337e,red=0x99283a,teal=0x18c0b0,got=new Set()
 let boxes=[],walls=[],idx=0,w,yaw=0,tilt=.29,dy=0,h=0,time=0,keys={},jx=0,jz=0,drag,star,goal,ground=0
 function B(x,y,z,a,b,c,color,rot=0){boxes.push([x,y,z,a,b,c,color,rot])}
 function block(x,z,a,c){walls.push([x,z,a/2+.29,c/2+.29])}
@@ -260,7 +260,7 @@ if(first&&Math.abs(p.x)>20.2){let right=p.x>0;clear();if(right)gaonOrigin=43;bui
 const year2=[64,65,66,67,68,69,70,71]
 const row=ids=>ids.map((id,j)=>[j<4?-21+j*5:6+(j-4)*5,id])
 const doors={
- 10:[[-22,42],[6,44],[11,45],[16,46],[21,11]],
+ 10:[[-22,42],[6,44],[10.2,45],[14.4,46],[18.6,78],[22.8,11]],
  12:[[-26,54],...row(juniors),[26,15]],
  18:[[-26,72],...row(year2),[26,20]],
  29:[[-23,33],[-15,30],[-7,31],[8,35],[18,37]],
@@ -309,7 +309,7 @@ function corridor(i){
   B(x,2.35,-4.75,2.82,1.38,.1,glass)
   B(x+1.23,1.39,-4.61,.12,.4,.09,ink)
   B(x,.04,-3.87,3.75,.04,1.9,teal)
-  label(n===54?'학생 쉼터 · 3-1~4':n===72?'학생 쉼터 · 진로실 방면':names[n],x,3.95,-4.68,4.35)
+  label(n===54?'학생 쉼터 · 3-1~4':n===72?'학생 쉼터 · 진로실 방면':names[n],x,3.95,-4.68,i===10?4:4.35)
  }
  for(let [x,n] of rear[i]){
   B(x,1.8,8.12,3.5,3.6,.2,wood);B(x,1.65,7.91,3.13,3.25,.15,glass)
@@ -340,9 +340,12 @@ function corridorMove(){
  const dest=p.z< -3.05?front:p.z>6.94?back:null
  if(dest){if(dest[1]===15)gaonOrigin=12;clear();build(dest[1])}
 }
+let sideHint=false
 let stairFrom=1
 const nextRoom=n=>({11:10,17:12,28:18,5:9,6:5,7:5,1:9,41:2,3:2,8:5,37:29})[n]??n+1
-const previous=n=>year2.includes(n)?18:juniors.includes(n)?12:n===54?12:n===59?42:lower.includes(n)?59:seniors.includes(n)?54:n===15?gaonOrigin:({1:0,41:1,2:41,4:1,6:5,7:5,8:5,9:stairFrom,10:stairFrom,12:10,14:12,18:12,20:18,22:18,24:72,27:72,29:18,31:29,33:29,35:29,37:29,72:18,73:72,74:72,42:10,43:12,44:10,45:10,46:10})[n]??n-1
+const previous=n=>year2.includes(n)?18:juniors.includes(n)?12:n===54?12:n===59?42:lower.includes(n)?59:seniors.includes(n)?54:n===15?gaonOrigin:({1:0,41:1,2:41,4:1,6:5,7:5,8:5,9:stairFrom,10:stairFrom,12:10,14:12,18:12,20:18,22:18,24:72,27:72,29:18,31:29,33:29,35:29,37:29,72:18,73:72,74:72,42:10,43:12,44:10,45:10,46:10,75:41,76:41,77:2,78:10})[n]??n-1
+// 옆문으로 들어가는 사무실: [문 z좌표, 방 번호]. 행정실·교장실(왼쪽), 산학협력실(오른쪽)
+const sideRooms={41:[[2,75],[-3,76]],2:[[-4,77]]}
 function leave(reverse=true){
  if(!idx)return
  let old=idx;clear();build(previous(old))
@@ -355,11 +358,14 @@ function leave(reverse=true){
  else if(old===10){p.set(0,0,-6.5);yaw=reverse?Math.PI:0}
  else if(idx===1){p.set(0,0,2);yaw=0}
  else if(idx===5&&old>=6&&old<=8){p.set(.8,0,labDoors[old-6]);yaw=0}
+ else if(sideRooms[idx]&&sideRooms[idx].some(([,id])=>id===old)){const [z]=sideRooms[idx].find(([,id])=>id===old);p.set(idx===41?-.8:.8,0,z);yaw=0}
  else if(idx===5&&old===9){p.set(0,0,-6);yaw=reverse?Math.PI:0}
  else {p.set(0,0,idx?-3:-4);yaw=reverse?Math.PI:0}
  hero.rotation.y=yaw
 }
 $('exitRoom').onclick=leave
+// 사무용 PC 책상(교무실·행정실): 책상 위 모니터는 의자 쪽(+z)을 본다
+function deskPc(x,z){desk(x,z,wood,0x272937);B(x,1.2,z,.12,.64,.1,ink);B(x,1.55,z,1.56,.93,.14,0x272937);B(x,1.55,z+.086,1.42,.79,.05,0x9fc8e6);for(let j=0;j<3;j++)B(x-.2+j*.1,1.4+.12*j,z+.12,.8-j*.08,.06,.02,[teal,0xf4efe4,blue][j]);B(x,.94,z+.29,.8,.05,.24,ink)}
 function office(side,z,name,color){
 let x=side*(w-.53),a=-side*Math.PI/2
 B(x,1.69,z,.19,3.38,2.72,color);B(x-side*.13,1.59,z,.13,3.18,2.37,0xe6dbc3)
@@ -431,9 +437,48 @@ B(0,1.2,-8.5,3,2.4,2.78,0xdbdad4);label(i===1?'2층 중앙복도 ↑':'2층 요�
 if(i===42||i>=44&&i<=46){
 for(let s of [-1,1])for(let z of [-4,0,4]){
 if(i===45&&s<0){B(-3,.53,z,2,.84,2.7,white);B(-3,1,z,2,.16,2,glass);block(-3,z,2,2.7)}
+else if(i===42){deskPc(s*3,z);B(s*3+.62,.97,z-.1,.36,.09,.28,white);B(s*3+.62,1.03,z-.1,.34,.03,.26,0xf4efe4);B(s*3-.66,.98,z+.05,.09,.12,.09,[red,teal,0xffc746][(z+4)/4])}
 else desk(s*3,z,i===46?wood:white,i===46?teal:ink)}
+if(i===42){B(-w+.45,.6,-7.2,.7,1.2,.6,0xd9dcdf);B(-w+.45,1.25,-7.2,.6,.1,.5,ink);block(-w+.45,-7.2,.7,.6);B(w-.5,.75,-7.4,.5,1.5,.5,0xdde9ef);B(w-.5,1.62,-7.4,.32,.32,.32,0x8fd0f0);block(w-.5,-7.4,.5,.5);label('교무실',0,3,-8.27,5,'#204544')}
 if(i!==42)label(names[i],0,3,-8.27,5,'#204544')}
 }
+if(i===75){// 행정실: 민원 창구, 직원 책상(PC), 서류함, 복합기
+for(let s of [-1,1]){B(s*3.6,.55,2.4,3.6,1.1,.6,wood);B(s*3.6,1.13,2.25,3.7,.07,.9,0xf2e2c4);block(s*3.6,2.4,3.6,.6);label('민원 창구',s*3.6,1.6,2.72,1.6,'#5b3b23',Math.PI)}
+for(let s of [-1,1])for(let z of [-1.2,-4.6])deskPc(s*3.4,z)
+for(let x=-5.4;x<=5.4;x+=1.2){B(x,.9,-8.95,1.1,1.8,.6,0xc9ccd1);for(let k=0;k<3;k++)B(x,.4+k*.55,-8.64,.9,.04,.02,ink)}
+block(0,-8.95,12,.6);B(-w+.5,.55,5.6,.75,1.1,.7,0xe1e4e8);B(-w+.5,1.12,5.6,.7,.06,.6,ink);block(-w+.5,5.6,.75,.7)
+label('행 정 실',0,3.1,-9.5,4,'#5b3b23')}
+if(i===76){// 교장실: 큰 책상, 회의용 소파, 책장, 화분, 교훈 액자
+B(0,.45,-5.6,3.6,.9,1.3,0x6b3f22);B(0,.92,-5.6,3.8,.08,1.45,0x8a5530);block(0,-5.6,3.8,1.4)
+B(0,.55,-6.6,.9,.15,.8,0x3b2a22);B(0,1.2,-7.05,.9,1.2,.15,0x3b2a22);block(0,-6.8,.9,.9);B(0,1.02,-5.9,.7,.04,.45,0xf4efe4);B(-1.2,1.05,-5.5,.12,.2,.12,0x2b6b4a);B(1.3,1.02,-5.3,.6,.06,.12,0xe6c068)
+label('교 장',1.3,1.22,-5.22,.6,'#5b3b23')
+for(let s of [-1,1]){B(s*3.4,.35,.8,1,.7,3,0x7a2e33);B(s*3.85,.8,.8,.2,.9,3,0x7a2e33);block(s*3.4,.8,1.1,3);B(s*4.8,1.9,-8.7,2.1,3.8,.6,0x6b3f22);for(let k=0;k<4;k++)B(s*4.8,.7+k*.85,-8.45,1.9,.5,.2,[red,teal,0xe6c068,blue][(k+(s>0?1:0))%4]);block(s*4.8,-8.7,2.1,.6);B(s*5.6,.4,5.5,.6,.8,.6,0x8a5530);B(s*5.6,1.2,5.5,.9,.9,.9,0x2f6b35);block(s*5.6,5.5,.6,.6)}
+B(0,.35,.8,1.6,.12,1.4,0x8a5530);B(0,.17,.8,.2,.35,.2,ink);block(0,.8,1.6,1.4)
+B(0,3,-9.5,3.4,1.2,.08,0x6b3f22);label('김해한일여자고등학교',0,3,-9.45,3.1,'#2e4a3a')}
+if(i===77){// 산학협력실: 오른쪽 회의 탁자, 왼쪽 한켠 독서실(칸막이 책상·스탠드·책장)
+B(3.4,.75,-1,2.4,.08,5,0xf2efe8);B(3.4,.37,-1,.2,.74,4,ink);block(3.4,-1,2.6,5.2)
+for(let z of [-3,-1,1])for(let s of [-1,1]){B(3.4+s*1.6,.45,z,.5,.1,.5,0x2f5f63);B(3.4+s*1.85,.8,z,.1,.6,.5,0x2f5f63)}
+B(w-.3,2.2,-1,.08,1.6,3.6,0xf7f7f2);label('산학협력 · 취업 상담',w-.36,2.2,-1,3.2,'#275245',-Math.PI/2)
+for(let z of [-6.3,-4.3,-2.3,-.3,1.7]){B(-5.1,.82,z,1.4,.06,1.5,0xe9dcc4);B(-5.1,.4,z,.08,.8,1.2,ink);for(let k of [-1,1])B(-5.1,1.25,z+k*.73,1.4,.9,.05,0x6f8f7a);B(-5.78,1.25,z,.05,.9,1.5,0x6f8f7a);B(-5.55,1.12,z-.45,.05,.55,.05,ink);B(-5.4,1.4,z-.45,.32,.08,.18,0xffd36b);B(-4.25,.45,z,.5,.1,.5,0x3b4a5a);B(-4,.8,z,.1,.6,.5,0x3b4a5a);block(-4.9,z,2,1.5)}
+B(-w+.35,1.6,5.2,.5,3.2,2.6,0x6b3f22);for(let k=0;k<4;k++)B(-w+.55,.55+k*.75,5.2,.2,.5,2.3,[red,teal,0xe6c068,blue][k]);block(-w+.35,5.2,.5,2.6)
+label('조용히 · 독서 공간',-5.75,3.2,-2.3,3,'#2e4a3a',Math.PI/2)}
+if(i===78){// 보건의료행정실: 피부과 느낌 인테리어(침상 없음) - 파스텔 벽, 장미빛 상담 창구, 소파 대기 공간, 관리 의자, 화장대 거울과 제품 선반, 펜던트 조명
+const blush=0xf6dfe2,rose=0xe9c7b5,pearl=0xfdfbf8,pinkSofa=0xf2b8c6
+for(let s of [-1,1]){B(s*(w-.24),.62,0,.06,1.24,19,0xf3d3d6);B(s*(w-.27),1.26,0,.07,.05,19,rose)}
+B(0,2.4,-9.45,9,3.9,.1,blush);B(0,2.75,-9.38,1.7,1.7,.04,rose);B(0,2.75,-9.35,1.45,1.45,.04,pearl);label('보건의료행정실',0,4.2,-9.36,4)
+B(0,.55,-5.5,3.4,1.1,.8,pearl);B(0,1.13,-5.5,3.6,.06,1,rose);B(0,.55,-5.09,3.42,.08,.02,rose);block(0,-5.5,3.6,1)
+B(0,1.45,-5.4,.8,.5,.05,0x272937);B(0,1.45,-5.43,.7,.4,.01,0x9fc8e6);B(1.25,1.25,-5.4,.12,.2,.12,pearl);B(1.25,1.42,-5.4,.3,.16,.3,0xf7a8bb)
+B(0,.55,-6.4,.8,.12,.7,pinkSofa);B(0,1.05,-6.8,.8,.9,.12,pinkSofa);block(0,-6.5,.9,.9)
+B(4.65,.35,1.5,1.1,.5,3.2,pinkSofa);B(5.2,.85,1.5,.3,1.1,3.2,pinkSofa);for(let z of [0,1.5,3])B(4.6,.65,z,.95,.12,1.35,0xf7cbd5);block(4.75,1.5,1.3,3.2)
+B(3.4,.42,1.5,.8,.06,.8,pearl);B(3.4,.2,1.5,.12,.4,.12,rose);B(3.4,.5,1.5,.14,.12,.14,0xb7e0c4);block(3.4,1.5,.8,.8)
+B(-4.5,.42,-2.2,1.3,.5,.95,pearl);B(-4.35,.74,-2.2,1,.14,.85,0xf6c9cf);B(-5.15,1.08,-2.2,.3,.85,.85,0xf6c9cf,-.45);B(-3.7,.6,-2.2,.3,.22,.8,0xf6c9cf,.3);block(-4.5,-2.2,1.6,1)
+B(-3.45,.95,-3.2,.06,1.9,.06,pearl);B(-3.75,1.9,-2.9,.6,.06,.06,pearl);B(-4.05,1.86,-2.6,.5,.06,.5,pearl);B(-4.05,1.82,-2.6,.4,.02,.4,0xfff6c8);block(-3.45,-3.2,.3,.3)
+B(-w+.3,1.95,3,.08,1.5,1.3,rose);B(-w+.35,1.95,3,.04,1.32,1.12,0xdfeef5);for(let k=0;k<6;k++)B(-w+.37,1.3+k*.26,k%2?2.32:3.68,.04,.06,.06,0xfff6c8)
+B(-w+.42,1,3,.4,.06,2.2,pearl);for(let k=0;k<8;k++)B(-w+.42,1.15+(k%3)*.03,2.05+k*.27,.14,.22+(k%3)*.07,.14,[0xf7c1cc,0xcfe7f2,0xf6e3b5,0xd9f0dc][k%4])
+B(-w+.9,.5,4.6,.5,.5,.5,pearl);B(-w+.9,1.05,4.6,.75,.7,.75,0x5c9a68);block(-w+.9,4.6,.5,.5)
+B(w-.9,.5,5.6,.5,.5,.5,pearl);B(w-.9,1.15,5.6,.6,.9,.6,0x4e8f5c);block(w-.9,5.6,.5,.5)
+for(let x of [-2.2,0,2.2]){B(x,4.75,-3,.02,1.1,.02,ink);B(x,4.12,-3,.4,.34,.4,0xfff3d6)}
+label('피부 건강 · 자외선 차단 · 보습',w-.32,3.1,-2.5,3.4,'#7a4a55',-Math.PI/2);label('편안한 상담 공간',-w+.32,3.2,-.5,3,'#7a4a55',Math.PI/2)}
 if(i===11){
 for(let k=-5;k<=4;k+=3){B(-3.9,.62,k,3,.46,1.67,white);B(-4.92,.94,k,.68,.22,1.22,0xc6e6eb);block(-3.9,k,3,1.7)
 for(let s of [-1,1]){B(-3.9+s*1.35,.55,k,.12,1.1,1.65,0x90a5b4);B(-3.9+s*1.35,.13,k,.24,.25,.27,ink)}
@@ -577,7 +622,7 @@ B(0,top+.024,-7.8,3.7,.04,1.45,teal)
 const quiz=/*@@QUIZ@@*/[]
 /*@@JOURNAL@@*/
 /*@@REWARDS@@*/
-function update(){let bonus=missions.has(idx);$('score').textContent='★ '+got.size+'/33  ◆ '+seals.size+'/8';$('hint').textContent=star.visible&&starsQuiz.includes(idx)?'금빛 별에 다가가 일반 퀴즈를 풀어요':bonus?(star.visible?'파란 수정을 누르거나 가까이 가세요':'도장 획득 · 지도에서 다음 미션 찾기'):doors[idx]?floorGuide[idx]:idx===73||idx===74?'나가기 · 4층 학생 쉼터':(juniors.includes(idx)||seniors.includes(idx)||lower.includes(idx)||year2.includes(idx))?'나가기 · 교실 복도로 돌아가기':idx===3?'계단 · 2층 3학년 5~8반　노란 발판 · 1층 복도':idx===42?'↑ 반대편 문으로 나가면 3학년 5~8반':idx>=42?'나가기 · 2층 복도로 돌아가기':idx===1?'← 행정실·교장실·도서관 가는 길　↑ 계단　간호과 →':[3,6,7,8].includes(idx)&&!star.visible?'뒤쪽 노란 발판으로 돌아가세요':!star.visible?('민트색 발판  ·  '+names[nextRoom(idx)]):bonus?'파란 수정을 누르거나 가까이 가세요':star.position.x>1?'오른쪽 별빛을 모으세요':star.position.x< -1?'왼쪽 별빛을 모으세요':'↑ 길게 눌러 별빛을 모으세요'}
+function update(){let bonus=missions.has(idx);$('score').textContent='★ '+got.size+'/33  ◆ '+seals.size+'/8';$('hint').textContent=star.visible&&starsQuiz.includes(idx)?'금빛 별에 다가가 일반 퀴즈를 풀어요':bonus?(star.visible?'파란 수정을 누르거나 가까이 가세요':'도장 획득 · 지도에서 다음 미션 찾기'):doors[idx]?floorGuide[idx]:idx===73||idx===74?'나가기 · 4층 학생 쉼터':(juniors.includes(idx)||seniors.includes(idx)||lower.includes(idx)||year2.includes(idx))?'나가기 · 교실 복도로 돌아가기':idx===3?'계단 · 2층 3학년 5~8반　노란 발판 · 1층 복도':idx===42?'↑ 반대편 문으로 나가면 3학년 5~8반':idx===75?'민원 창구 뒤에서 직원분들이 일하고 있어요 · 나가기는 뒤쪽':idx===76?'교장실 · 소파 옆으로 걸어 둘러보세요 · 나가기는 뒤쪽':idx===77?'왼쪽은 조용한 독서 공간 · 나가기는 뒤쪽':idx===78?'보건의료행정실 · 상담 창구와 피부 관리 공간':idx>=42?'나가기 · 2층 복도로 돌아가기':idx===1?'← 행정실·교장실·도서관 가는 길　↑ 계단　간호과 →':[3,6,7,8].includes(idx)&&!star.visible?'뒤쪽 노란 발판으로 돌아가세요':!star.visible?('민트색 발판  ·  '+names[nextRoom(idx)]):bonus?'파란 수정을 누르거나 가까이 가세요':star.position.x>1?'오른쪽 별빛을 모으세요':star.position.x< -1?'왼쪽 별빛을 모으세요':'↑ 길게 눌러 별빛을 모으세요'}
 const pad=$('pad'),cv=r.domElement,modal=$('modal')
 function clear(){keys={};jx=jz=0;drag=null;$('stick').style.transform=''}
 $('reset').onclick=()=>{yaw=0;tilt=idx?.28:.12}
@@ -646,6 +691,9 @@ $('hint').textContent=j<0?'오른쪽 실습실  ·  직진하면 2층 계단':na
 if(j>=0&&p.x>2.02){clear();build(6+j);return}
 }
 if(idx===42&&p.z< -7.2&&Math.abs(p.x)<1.85){clear();build(59);return}
+if(sideRooms[idx]){const side=idx===41?-1:1,d=sideRooms[idx].find(([z])=>Math.abs(p.z-z)<1.22)
+ if(d){$('hint').textContent=side<0?'← '+names[d[1]]+' 들어가기':names[d[1]]+' 들어가기 →';sideHint=true;if(side*p.x>2.02){clear();build(d[1]);return}}
+ else if(sideHint){sideHint=false;update()}}
 if(idx<42&&idx!==12&&idx!==13&&idx!==10&&idx!==3&&![6,7,8].includes(idx)&&p.z< -7.2&&Math.abs(p.x)<1.85){let dest=nextRoom(idx);if(idx===14)gaonOrigin=14;if(dest===9){stairFrom=idx;clear();build(10);p.set(stairFrom===5?30:-2,0,2);if(!got.has(9)){got.add(9);visited.add(9);save();update();finish()}return}clear();build(dest);return}
 renderHall();function renderHall(){let dist=idx?4.3:6
 if(idx){dist=Math.min(dist,(w-.55-Math.sign(s)*p.x)/Math.max(.001,Math.abs(s)),((doors[idx]||idx===43||idx===54||idx===59?7.7:8.28)-Math.sign(c)*p.z)/Math.max(.001,Math.abs(c)),(4.94-p.y-1.53)/Math.max(.001,Math.sin(tilt)));dist=Math.max(.1,dist)}

@@ -53,7 +53,7 @@ with sync_playwright() as q:
  assert not report['bad'],report['bad']
  assert sum(report['counts'].values())>=150,sum(report['counts'].values())
  # 선생님: 각 실과 교실마다 1명(교무실 3명), 말풍선 없음. 침상: 실습실 Ⅱ·요양지원실·보건실에 누운 마네킹·친구
- staff=t.evaluate("""()=>{const miss=[],cnt={};for(const i of teacherRooms){build(i);const n=crowd.children.filter(m=>m.userData.kind==='teacher').length;cnt[i]=n;if(n<(i===42?3:1))miss.push(i)}
+ staff=t.evaluate("""()=>{const miss=[],cnt={};for(const i of teacherRooms){build(i);const n=crowd.children.filter(m=>m.userData.kind==='teacher').length;cnt[i]=n;if(n<(i===42?2:1))miss.push(i)}
   const lying={};for(const i of [7,11,45]){build(i);lying[i]=crowd.children.filter(m=>m.userData.still).map(m=>[m.position.y,m.userData.x,m.userData.z])}
   const hall=[0,12,18,29,54].map(i=>{build(i);return crowd.children.filter(m=>m.userData.kind==='teacher').length})
   return {miss,total:teacherRooms.size,lying,hall}}""")

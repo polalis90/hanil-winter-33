@@ -6,7 +6,7 @@ let original=star.geometry,gem=new T.OctahedronGeometry(.62),skippedRoom=-1
 let stampDate='',canWrite=true,saveTime='',pendingEnd=false,saveEnabled=false
 const key='hanil33-main-v1',book=$('journal'),task=$('task')
 const floors=[
- [0],[1,41,2,3,4,5,6,7,8,9],[10,42,59,...lower,44,45,46,11],
+ [0],[1,41,75,76,2,77,3,4,5,6,7,8,9],[10,42,59,...lower,44,45,46,78,11],
  [12,...juniors,54,...seniors,14,15,16,17],[18,...year2,72,73,74,19,20,21,22,23,24,25,26,27,28],
  [29,30,31,32,...stamps.filter(id=>id<38)]]
 const locations=floors.flat()

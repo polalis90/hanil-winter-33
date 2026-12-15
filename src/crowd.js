@@ -142,14 +142,47 @@ function npcMesh(parts){
  parts.forEach(([x,y,z,a,b,c,col],i)=>{o.position.set(x,y,z);o.scale.set(a,b,c);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);mesh.setColorAt(i,new T.Color(col))})
  return mesh
 }
+// 앉아서 일하는 사람: 교무실·행정실 선생님(PC 타자), 교장 선생님(서류 쓰기), 독서 공간 학생(책 읽기).
+// 원점은 의자 아래 바닥, 얼굴은 지역 -z(책상 쪽). 손 블록 번호를 돌려주어 타자·필기 동작을 만든다.
+function seatedModel(rand,adult,act,sy=.53,dy=.92){
+ const parts=[],P=(x,y,z,a,b,c,col)=>parts.push([x,y,z,a,b,c,col]),pick=a=>a[Math.floor(rand()*a.length)]
+ const skin=pick(npcSkin),hairC=adult?pick([0x2a1d1f,0x3b2a22,0x5a4a44,0x1c1a1b,0x6b5a50]):pick(npcHair)
+ const coat=adult?pick([0x3a3f52,0x5c4b3b,0x2f4a3e,0x6b3a44,0x44506a,0x7a6a5a]):pick(npcCoat),low=adult?pick([0x2a2d38,0x3d3430,0x30363b]):pick(npcSkirt)
+ const hands=[]
+ for(const s of [-1,1]){
+  P(s*.15,sy+.1,-.22,.25,.2,.5,low);P(s*.15,sy/2,-.45,.22,sy,.22,adult?low:npcInk);P(s*.15,.06,-.5,.26,.12,.32,adult?0x2b2321:npcWhite)
+  P(s*.38,sy+.55,-.05,.18,.4,.3,coat)
+  P(s*.28,dy+.03,-.3,.16,.13,.42,coat)
+  hands.push(parts.length);P(s*.2,dy+.05,-.56,.13,.08,.15,skin)
+  P(s*.16,sy+1.08,-.36,.07,.035,.03,npcInk)
+  P(s*.36,sy+1.15,-.02,.12,adult?.42:.6,.64,hairC)
+  if(!adult)P(s*.2,sy+1.0,-.35,.09,.045,.02,0xfd957e)
+ }
+ P(0,sy+.5,.02,.6,.72,.39,coat);if(adult){P(0,sy+.58,-.18,.22,.5,.02,pick([0xf4efe4,0xdfe8f1]));P(0,sy+.62,-.2,.04,.28,.02,pick([0x1d5a45,0xb8233a,0x23476e]))}
+ P(0,sy+1.12,-.04,.7,.62,.66,skin);P(0,sy+1.42,-.02,.76,.22,.72,hairC);P(0,sy+1.14,.25,.74,adult?.5:.7,.2,hairC)
+ P(0,sy+.96,-.37,.1,.022,.02,0x8e453d)
+ if(adult&&rand()<.45){for(const s of [-1,1])P(s*.16,sy+1.1,-.385,.15,.12,.015,0x2a2a2a)}
+ if(act==='read'){P(0,dy+.03,-.62,.56,.03,.4,npcWhite);P(0,dy+.02,-.62,.6,.03,.44,pick([0x7b2a3a,0x23476e,0x1d5a45]))}
+ if(act==='write'){P(.05,dy+.01,-.62,.45,.02,.55,0xf4efe4);P(.25,dy+.06,-.55,.03,.03,.22,ink)}
+ return {parts,hands}
+}
+function seats(i){
+ const out=[]
+ if(i===42)for(const s of [-1,1])for(const z of [-4,0,4])for(const d of [-1,1]){if((s*3+d+z)%5===0)continue;out.push([s*3+d*.46,z+.67,0,true,(z+d+s)%4===0?'read':'type'])}
+ if(i===75)for(const s of [-1,1])for(const z of [-1.2,-4.6])out.push([s*3.4+(s*z>0?.46:-.46),z+.67,0,true,'type'])
+ if(i===76)out.push([0,-6.55,Math.PI,true,'write',.63,.96])
+ if(i===78){out.push([0,-6.45,Math.PI,true,'type',.62,1.16]);out.push([4.5,3,Math.PI/2,false,'read',.62,.8])}
+ if(i===77)for(const z of [-6.3,-2.3,1.7])out.push([-4.25,z,Math.PI/2,false,'read',.5,.85])
+ return out
+}
 // 침상 목록 [x, z, 매트리스 윗면 높이, 머리 방향(라디안)]. game.js의 실습실·보건실 침상 좌표와 같다.
 const beds={
  7:[[-3.45,-4,1.09,0],[3.45,-4,1.09,0],[-3.45,-1.4,1.09,0],[3.45,-1.4,1.09,0]],
  11:[[-4,-5,.86,Math.PI/2],[-4,-2,.86,Math.PI/2],[-4,1,.86,Math.PI/2],[-4,4,.86,Math.PI/2]],
  45:[[-3,-4,1.09,0],[-3,0,1.09,0],[-3,4,1.09,0]]
 }
-const teacherRooms=new Set([3,6,7,8,11,13,19,21,25,26,27,28,30,32,34,36,37,42,44,45,46,...juniors,...seniors,...year2,...lower])
-const gownRooms=new Set([6,7,8,11,45])
+const teacherRooms=new Set([75,77,78,3,6,7,8,11,13,19,21,25,26,27,28,30,32,34,36,37,42,44,45,46,...juniors,...seniors,...year2,...lower])
+const gownRooms=new Set([6,7,8,11,45,78])
 function npcLines(kind,trait=0){
  const roomStar=star.visible,crystal=missions.has(idx),left=33-got.size
  const here=roomStar?(crystal?'파란 수정에 다가가면 문제가 나와. 힌트도 있으니 걱정 마!':'이 장소 어딘가에 금빛 별이 떠 있어. 찾아봐!'):idx<33&&got.has(idx)?'여기 별빛은 벌써 찾았구나! 다음 장소로 가 보자':crystal&&seals.has(idx)?'여기 수정 도장은 벌써 받았네! 멋지다':names[idx]+'도 천천히 둘러봐'
@@ -168,7 +201,7 @@ function npcPick(u){
 }
 // 말풍선은 HTML로 그려 화면 안에 머물게 하고, 미니맵·루미 버튼 같은 조작 버튼을 가리지 않도록 아래로 비켜 준다.
 const npcSay=document.createElement('div');npcSay.id='npcSay';npcSay.hidden=true;npcSay.setAttribute('aria-live','polite');document.body.append(npcSay)
-const npcAt=new T.Vector3()
+const npcAt=new T.Vector3(),npcO=new T.Object3D()
 function npcBubble(name,text){
  npcSay.innerHTML='';const b=document.createElement('b'),span=document.createElement('span')
  b.textContent='✦ '+name+' ✦';span.textContent=text;npcSay.append(b,span);npcSay.hidden=false
@@ -190,7 +223,7 @@ function populate(i){
  crowd.children.forEach(m=>{m.dispose();m.material.dispose()});crowd.clear();crowdSpots=[]
  let sd=(i*7919+33)%2147483647||1;const rand=()=>(sd=sd*16807%2147483647)/2147483647
  const classroom=[...juniors,...seniors,...year2,...lower].includes(i),hall=!!doors[i]||i===54||i===59,narrow=[2,5,9,16,22,24,31,41].includes(i)
- const count=i===0?6:hall?4:narrow?1:2+(rand()<.5?1:0)
+ const count=i===0?6:hall?4:narrow?1:i===76?0:i===42||i===75?1:2+(rand()<.5?1:0)
  const gates=hall?[...(doors[i]||[]).map(([x])=>x),...(rear[i]||[]).map(([x])=>x),...(flights[i]||[]).map(([x])=>x),...(i===54||i===59?hallRooms(i).map((_,j,a)=>(j-(a.length-1)/2)*5):[])]:(flights[i]||[]).map(([x])=>x)
  const zLo=i===0?-3:hall?.4:-1.1,zHi=i===0?12.5:hall?5.6:6.7,xMax=i===0?3.9:narrow?w-.72:w-1.05
  const free=(x,z)=>walls.every(([u,v,l,m])=>Math.abs(x-u)>l+.3||Math.abs(z-v)>m+.3)
@@ -201,8 +234,14 @@ function populate(i){
   mesh.position.set(x*space,y,z*space);mesh.rotation.y=a;mesh.userData={kind:'lying',still:true,x,z}
   crowd.add(mesh)
  })
+ seats(i).forEach(([x,z,a,adult,act,sy,dy])=>{
+  const {parts,hands}=seatedModel(trand,adult,act,sy,dy),mesh=npcMesh(parts)
+  mesh.position.set(x*space,0,z*space);mesh.rotation.y=a
+  mesh.userData={kind:adult?'staff':'reader',still:true,x,z,act,phase:trand()*6.3,hands:hands.map(k=>[k,...parts[k].slice(0,6)])}
+  crowd.add(mesh)
+ })
  if(teacherRooms.has(i)){
-  const want=i===42?3:1
+  const want=i===42?2:1
   for(let n=0,tries=0;n<want&&tries<122;tries++){
    const last=tries>=120,front=tries<60,x=last?0:front?(classroom&&n===0&&tries<20?(trand()*2-1)*1.4:(trand()*2-1)*(w-1.1)):(trand()*2-1)*(w-1.1),z=last?(tries===120?-5.6:6.3):front?-6.9+trand()*2.4:-1.5+trand()*7.5
    if(!last&&!classroom&&i!==13&&Math.abs(x)<2.35)continue
@@ -235,7 +274,14 @@ function npcFree(a,b){return crowdSpots.every(([u,v,r])=>{const d=Math.hypot(a-u
 function crowdTick(now,dt){
  let near=null,best=1.95
  for(const m of crowd.children){
-  const u=m.userData;if(u.still)continue
+  const u=m.userData
+  if(u.hands){
+   u.hands.forEach(([k,x,y,z,a,b,c],j)=>{
+    const t=now*.001+u.phase+j*1.7
+    npcO.position.set(x+(u.act==='write'?.04*Math.sin(t*3):0),y+(u.act==='type'?.03*Math.max(0,Math.sin(t*14)):0),z);npcO.scale.set(a,b,c);npcO.updateMatrix();m.setMatrixAt(k,npcO.matrix)})
+   m.instanceMatrix.needsUpdate=true
+  }
+  if(u.still)continue
   const d=Math.hypot(p.x-u.x,p.z-u.z),k=u.kind
   const want=d<3.2?Math.atan2(-(p.x-u.x),-(p.z-u.z)):u.home+.35*Math.sin(now*.0004+u.phase)
   let diff=Math.atan2(Math.sin(want-u.turn),Math.cos(want-u.turn));u.turn+=diff*Math.min(1,dt*3.5);m.rotation.y=u.turn

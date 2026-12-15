@@ -58,6 +58,7 @@ async function syncGroup(epoch){
    const rows=await response.json()
    if(epoch!==generation)return
    failures=0;lastSync=Date.now()
+   if(!rows.length)wait=4000  // 같은 장소에 친구가 없으면 천천히 확인해 요청 수를 줄인다
    if(room===idx){setPals(rows);badge.textContent='✦ '+party+' · 이곳에 '+(rows.length+1)+'명'+(rows.length===8?' 이상':'')}
   }catch{
    if(epoch!==generation)return

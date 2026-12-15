@@ -64,3 +64,14 @@ GAME=Hanil33-Play.html python3 tests/missions.py
 - node tests/party.mjs는 표정을 붙인 11개 값과 이전 10개 값이 섞여도 되는지, 범위 밖 표정 값을 거절하는지 검사한다.
 - tests/group.py는 두 브라우저 사이의 표정 동기화도 확인한다.
 - 실제 휴대폰에서 직접 확인할 것: NPC가 많은 복도(2·3·4·5층)에서 프레임이 떨어지지 않는지, 말풍선 글씨가 읽기 좋은 크기인지.
+
+## 6차 검사
+
+- python3 tests/offices.py
+  - 행정실·교장실·산학협력실 옆문으로 걸어 들어가기, 나가기와 뒤쪽 발판으로 같은 문 앞 복귀, 옆문 안내 문구를 확인한다.
+  - 지도·방문 기록 포함, 2층 보건의료행정실 문 순서와 간격, 침상 없음을 확인한다.
+  - 교무실 앉은 선생님 수·손 동작, 각 방 인물 구성, 새 방에서 이어하기를 확인한다.
+- node tests/party.mjs는 장소 75~78 허용과 79 거절, 제자리 탐험가의 쓰기 생략과 8초 하트비트를 검사한다.
+- node tests/load.mjs --players 600 --seconds 45: 로컬 Worker 코드와 SQLite로 600명을 모의한다. 서버 처리량 확인용이며 Cloudflare 실제 성능은 아니다.
+- 배포 주소 부하 시험: node tests/load.mjs --url https://hanil-33.ssh0811.workers.dev --players 150 --seconds 90
+  - 무료 요금제에서는 이 시험도 하루 한도를 쓴다. 요청 약 4천 건, D1 쓰기 약 7천 행이다.
