@@ -42,6 +42,9 @@ with sync_playwright() as q:
  for i,v in sit.items():
   if i=='corridor':assert v=='점프',sit;continue
   assert v['label']=='앉기' and v['seated'] and v['label2']=='일어서기' and v['stood'],(i,v)
+ # 간호실습실 복도: 세 실습실 문이 계단(z<-4.24)과 떨어져 있고 모두 걸어 들어간다
+ labs=t.evaluate("""()=>{const out=[];for(const z of labDoors){build(5);crowd.clear();crowdSpots.length=0;p.set(0,0,z);yaw=0;keys={ArrowRight:true};for(let k=0;k<120&&idx===5;k++)frame(last+40);keys={};out.push([z,idx])}return out}""")
+ assert [r[1] for r in labs]==[6,7,8] and all(z-1.22>-4.24+.8 for z,_ in labs),labs
  assert not errors,errors
  print('sit ok',sit)
  print('booths ok',{i:(v['signs'],v['desks']) for i,v in out.items()},res['plaques'])

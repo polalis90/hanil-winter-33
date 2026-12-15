@@ -225,9 +225,9 @@ function populate(i){
  crowd.children.forEach(m=>{m.dispose();m.material.dispose()});crowd.clear();crowdSpots=[]
  let sd=(i*7919+33)%2147483647||1;const rand=()=>(sd=sd*16807%2147483647)/2147483647
  const classroom=[...juniors,...seniors,...year2,...lower].includes(i),hall=!!doors[i]||i===54||i===59,narrow=[2,5,9,16,22,24,31,41].includes(i)
- const count=i===0?6:hall?4:narrow?1:i===76?0:i===42||i===75?1:2+(rand()<.5?1:0)
+ const count=i===0?9:hall?4:narrow?1:i===76?0:i===42||i===75?1:2+(rand()<.5?1:0)
  const gates=hall?[...(doors[i]||[]).map(([x])=>x),...(rear[i]||[]).map(([x])=>x),...(flights[i]||[]).map(([x])=>x),...(i===54||i===59?hallRooms(i).map((_,j,a)=>(j-(a.length-1)/2)*5):[])]:(flights[i]||[]).map(([x])=>x)
- const zLo=i===0?-3:hall?.4:-1.1,zHi=i===0?12.5:hall?5.6:6.7,xMax=i===0?3.9:narrow?w-.72:w-1.05
+ const zLo=i===0?-3:hall?.4:-1.1,zHi=i===0?20:hall?5.6:6.7,xMax=i===0?16:narrow?w-.72:w-1.05
  const free=(x,z)=>walls.every(([u,v,l,m])=>Math.abs(x-u)>l+.3||Math.abs(z-v)>m+.3)
  let tr=((i+11)*48271)%2147483647||1;const trand=()=>(tr=tr*16807%2147483647)/2147483647
  ;(beds[i]||[]).forEach(([x,z,y,a],k)=>{
@@ -265,7 +265,7 @@ function populate(i){
   if(gates.some(g=>Math.abs(g-x)<2.7)&&(!hall||z<3.2||(rear[i]||[]).some(([r])=>Math.abs(r-x)<2.7)))continue
   if(!hall&&z>5.2&&Math.abs(x)<2.6)continue
   if(!free(x,z)||crowdSpots.some(([u,v])=>Math.hypot(x-u,z-v)<2.3))continue
-  const kind=i===0?['deer','fox','student','rabbit','owl','rabbit'][n]:rand()<(hall?.18:.25)?['fox','owl','rabbit'][Math.floor(rand()*3)]:'student'
+  const kind=i===0?['deer','fox','student','rabbit','owl','rabbit','student','deer','student'][n]:rand()<(hall?.18:.25)?['fox','owl','rabbit'][Math.floor(rand()*3)]:'student'
   const mesh=npcModel(kind,rand),turn=Math.atan2(x,z-3)+(rand()-.5)*.8
   mesh.position.set(x*space,0,z*space);mesh.rotation.y=turn
   mesh.userData={kind,x,z,turn,home:turn,phase:rand()*6.3,trait:Math.floor(rand()*5),heard:new Set(),first:rand()<.5}

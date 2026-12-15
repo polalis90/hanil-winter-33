@@ -22,7 +22,7 @@ def build():
         if len(opts)!=4 or len(set(opts))!=4 or not all(x.strip() for x in [*opts,q['question'],q['hint'],q['explanation']]):
             raise ValueError(q)
     data = json.dumps(questions, ensure_ascii=False, indent=2).replace('<',r'\u003c')
-    js = read('src/game.js').replace('/*@@GLADE@@*/',read('src/glade.js')+'\n'+read('src/festival.js')).replace('/*@@JOURNAL@@*/',read('src/journal.js')).replace('/*@@REWARDS@@*/',read('src/rewards.js')).replace('/*@@MUSIC@@*/',read('src/music.js')).replace('/*@@PARTY@@*/',read('src/party.js')).replace('/*@@CROWD@@*/',read('src/crowd.js')+'\n'+read('src/extras.js')+'\n'+read('src/booths.js'))
+    js = read('src/game.js').replace('/*@@GLADE@@*/',read('src/glade.js')+'\n'+read('src/festival.js')).replace('/*@@JOURNAL@@*/',read('src/journal.js')).replace('/*@@REWARDS@@*/',read('src/rewards.js')).replace('/*@@MUSIC@@*/',read('src/music.js')).replace('/*@@PARTY@@*/',read('src/party.js')).replace('/*@@CROWD@@*/',read('src/crowd.js')+'\n'+read('src/extras.js')+'\n'+read('src/booths.js')+'\n'+read('src/lawn.js'))
     if js.count('/*@@QUIZ@@*/[]') != 1:
         raise ValueError('Missing quiz marker')
     js = js.replace('/*@@QUIZ@@*/[]', data)

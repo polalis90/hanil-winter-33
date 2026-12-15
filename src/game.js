@@ -125,14 +125,14 @@ items.forEach(([x,y,z,a,b,c,col,angle=0],k)=>{o.position.set(x,y,z);o.scale.set(
 const limbs=[]
 for(let s of [-1,1]){
 for(let j=0;j<26;j++){
-let z=j<6?-6+j*4.15:rnd()*27-9,x=s*(j<6?4.35+rnd()*.7:7+rnd()*10),height=6+rnd()*4
+const edge=j%3,z=j<6?-6+j*4.15:edge===0?24+rnd()*7:edge===1?rnd()*34-6:-1+rnd()*24,x=s*(j<6?4.35+rnd()*.7:edge===0?rnd()*28:edge===1?25+rnd()*6:21+rnd()*3),height=6+rnd()*4
 limbs.push([x,height/2,z,.55,height,.6,0x583826,s*.085])
 for(let q of [-1,1]){
 limbs.push([x+q*.97,height*.68,z,.29,4.6,.27,0x69402a,-q*.64])
 for(let m=0;m<7;m++)foliage.push([x+q*1.9+rnd()*2-1,height*.89+rnd()*2,z+rnd()*4-2,1.3+rnd(),1+rnd(),1.8,[0x16462e,0x49772c,0x296135,0x789737,0x154c3a][m%5]])}}
-for(let j=0;j<480;j++){let x=s*(2.2+rnd()*9),z=rnd()*25-8,sz=.17+rnd()*.59
+for(let j=0;j<480;j++){const bed=j%3,x=s*(bed===0?2.2+rnd()*1.6:bed===1?3+rnd()*25:22+rnd()*8),z=bed===0?rnd()*25-8:bed===1?-7.6+rnd()*1.8:rnd()*30-4,sz=.17+rnd()*.59
 foliage.push([x,.06,z,sz,sz*.86,sz,[0x204722,0x577327,0x355b25,0x788a34][j%4]])
-if(j%4===0)foliage.push([x,sz*.83,z,.11,.14,.11,j%8?0xffca43:0xffefbf])}}
+if(j%4===0||bed===1&&j%2)foliage.push([x,sz*.83,z,.11,.14,.11,bed===1?[0xd9344a,0xff8fb0,0xffca43][j%3]:j%8?0xffca43:0xffefbf])}}
 scatter(poly,foliage);scatter(bark,limbs)
 const disk=document.createElement('canvas');disk.width=disk.height=128
 let ctx=disk.getContext('2d'),grad=ctx.createRadialGradient(64,64,0,64,64,64)
@@ -143,6 +143,8 @@ const sparks=new T.Points(new T.BufferGeometry().setAttribute('position',new T.F
 scene.add(sparks)
 function shine(x,y,z,size){let sprite=new T.Sprite(new T.SpriteMaterial({map:glow,blending:T.AdditiveBlending,depthWrite:false}));sprite.position.set(x,y,z);sprite.scale.setScalar(size);forest.add(sprite)}
 for(let s of [-1,1])for(let z of [-6,-1,4,9,14])shine(s*2.54,1.4,z,4.1)
+// 넓어진 잔디 운동장의 가로등 불빛
+for(let s of [-1,1])for(const [x,z] of [[10,-3],[18,-3],[10,10],[18,10],[10,21],[18,21]])shine(s*x,4.05,z,3.2)
 let motes=Array.from({length:1350},(_,k)=>k%3===1?rnd()*8:rnd()*24-12)
 const flies=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(motes,3)),new T.PointsMaterial({size:.47,map:glow,blending:T.AdditiveBlending,transparent:true,depthWrite:false}));forest.add(flies)
 const aura=new T.Sprite(new T.SpriteMaterial({map:glow,opacity:.75,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));aura.scale.setScalar(3.5);star.add(aura)
@@ -159,7 +161,7 @@ for(let q of [-1,1])B(x+q*.21,1.32,z+.21,.043,.66,.043,0x754511)
 B(x,1.86,z,.26,.26,.26,0xd19b35,.785)}
 label('제33회 한일 늘푸름제',0,6.3,-8.6,9,'#163723')
 }
-const labDoors=[4,0,-4],labAt=z=>labDoors.findIndex(v=>Math.abs(v-z)<1.22)
+const labDoors=[5,1.5,-2],labAt=z=>labDoors.findIndex(v=>Math.abs(v-z)<1.22)
 const juniors=[13,47,48,49,50,51,52,53],seniors=[55,56,57,58]
 const lower=[60,61,62,63],hallRooms=id=>id===43?juniors:id===59?lower:seniors
 let gaonOrigin=14
@@ -453,7 +455,7 @@ setPals([])
 if(party)badge.textContent=party+' · 친구 찾는 중'
 space=i?1.28:1.16
 world.scale.set(space,1,space);treasures.scale.set(space,1,space);star.scale.set(1/space,1,1/space);forest.scale.set(space,1,space)
-world.children.forEach(m=>{if(m.isInstancedMesh)m.dispose();else{m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}});world.clear();forest.visible=!i;scene.background.set(i?skyNow():0x142e39);if(entered)sfx('door');scene.fog=i?null:new T.FogExp2(0x103126,.025);sun.intensity=i?1.75:1.1;boxes=[];walls=[];if(sitAt)standUp();seatSpots=[];idx=i;arrived(i);w=i===10?23:i===0?16:[2,5,9,16,22,24,31,41].includes(i)?3.25:6.5
+world.children.forEach(m=>{if(m.isInstancedMesh)m.dispose();else{m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}});world.clear();forest.visible=!i;scene.background.set(i?skyNow():0x142e39);if(entered)sfx('door');scene.fog=i?null:new T.FogExp2(0x103126,.025);sun.intensity=i?1.75:1.1;boxes=[];walls=[];if(sitAt)standUp();seatSpots=[];idx=i;arrived(i);w=i===10?23:i===0?30:[2,5,9,16,22,24,31,41].includes(i)?3.25:6.5
 p.set(0,0,i?4:11);yaw=h=dy=0;tilt=i?.28:.12;hero.rotation.y=0;const crystal=missions.has(i)
 star.geometry=crystal?gem:original
 star.material.color.set(crystal?0x49eaff:0xffba00)
@@ -469,6 +471,7 @@ for(let k=-12;k<=12;k++){let x=k*2.6;for(let f=0;f<5;f++){let y=f*3;B(x,y+1.5,-1
 label('김 해 한 일 여 자 고 등 학 교',1,14.7,-9.68,14)
 for(let k=0;k<3;k++){B(-6,1.5+k*3,-8,4,.23,.35,blue);for(let s of [-1,1])B(-6+s*.91,1.5+k*2.8,-8,.29,3.55,.38,blue,s*.56)}block(-6,-8,4,1)
 for(let k=0;k<10;k++){B(-29+k*6,4,-22,10,14+k%4,8,0x549876,.4);B(-28+k*6,19+k%3,-35,7,1,5,white)}
+lawn()
 }else{
 for(let k=-9;k<10;k++){B(0,0,k,w*2,.008,.018,0xcbbfad);if(k%3===0)B(0,5.16,k,1.2,.05,1.7,white)}
 for(let k=-Math.floor(w);k<=w;k++)B(k,0,0,.018,.008,20,0xcbbfad)
@@ -730,7 +733,7 @@ function ok(a,b){
   if(idx!==3&&(a>=10||idx===54&&a<=-10)&&!lane)return false
   if(p.z< -1.5&&lane!==flightAt(idx,p.x))return false
  }
- if((idx===43||idx===54||idx===59)&&b< -4.15&&!flightAt(idx,a))return false;if([1,5].includes(idx)&&b< -1.24&&Math.abs(a)>1.28&&Math.abs(a)<1.79&&!(idx===5&&b> -4.24))return false;return Math.abs(a)<w-.6&&b> -8.13&&b<(idx?8.2:15)&&walls.every(([u,v,l,m])=>Math.abs(a-u)>l||Math.abs(b-v)>m)&&npcFree(a,b)}
+ if((idx===43||idx===54||idx===59)&&b< -4.15&&!flightAt(idx,a))return false;if([1,5].includes(idx)&&b< -1.24&&Math.abs(a)>1.28&&Math.abs(a)<1.79&&!(idx===5&&b> -4.24))return false;return Math.abs(a)<w-.6&&b> -8.13&&b<(idx?8.2:24)&&walls.every(([u,v,l,m])=>Math.abs(a-u)>l||Math.abs(b-v)>m)&&npcFree(a,b)}
 if(sitAt&&d>.05)standUp()
 if(!sitAt){if(ok(p.x+dx,p.z))p.x+=dx;if(ok(p.x,p.z+dz))p.z+=dz}
 if(d>.05){hero.rotation.y=Math.atan2(-dx,-dz);time+=dt*12;if(h===0){const k=Math.floor(time/Math.PI);if(k!==stepK){stepK=k;sfx('step')}}}

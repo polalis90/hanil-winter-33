@@ -348,14 +348,14 @@ items.forEach(([x,y,z,a,b,c,col,angle=0],k)=>{o.position.set(x,y,z);o.scale.set(
 const limbs=[]
 for(let s of [-1,1]){
 for(let j=0;j<26;j++){
-let z=j<6?-6+j*4.15:rnd()*27-9,x=s*(j<6?4.35+rnd()*.7:7+rnd()*10),height=6+rnd()*4
+const edge=j%3,z=j<6?-6+j*4.15:edge===0?24+rnd()*7:edge===1?rnd()*34-6:-1+rnd()*24,x=s*(j<6?4.35+rnd()*.7:edge===0?rnd()*28:edge===1?25+rnd()*6:21+rnd()*3),height=6+rnd()*4
 limbs.push([x,height/2,z,.55,height,.6,0x583826,s*.085])
 for(let q of [-1,1]){
 limbs.push([x+q*.97,height*.68,z,.29,4.6,.27,0x69402a,-q*.64])
 for(let m=0;m<7;m++)foliage.push([x+q*1.9+rnd()*2-1,height*.89+rnd()*2,z+rnd()*4-2,1.3+rnd(),1+rnd(),1.8,[0x16462e,0x49772c,0x296135,0x789737,0x154c3a][m%5]])}}
-for(let j=0;j<480;j++){let x=s*(2.2+rnd()*9),z=rnd()*25-8,sz=.17+rnd()*.59
+for(let j=0;j<480;j++){const bed=j%3,x=s*(bed===0?2.2+rnd()*1.6:bed===1?3+rnd()*25:22+rnd()*8),z=bed===0?rnd()*25-8:bed===1?-7.6+rnd()*1.8:rnd()*30-4,sz=.17+rnd()*.59
 foliage.push([x,.06,z,sz,sz*.86,sz,[0x204722,0x577327,0x355b25,0x788a34][j%4]])
-if(j%4===0)foliage.push([x,sz*.83,z,.11,.14,.11,j%8?0xffca43:0xffefbf])}}
+if(j%4===0||bed===1&&j%2)foliage.push([x,sz*.83,z,.11,.14,.11,bed===1?[0xd9344a,0xff8fb0,0xffca43][j%3]:j%8?0xffca43:0xffefbf])}}
 scatter(poly,foliage);scatter(bark,limbs)
 const disk=document.createElement('canvas');disk.width=disk.height=128
 let ctx=disk.getContext('2d'),grad=ctx.createRadialGradient(64,64,0,64,64,64)
@@ -366,6 +366,8 @@ const sparks=new T.Points(new T.BufferGeometry().setAttribute('position',new T.F
 scene.add(sparks)
 function shine(x,y,z,size){let sprite=new T.Sprite(new T.SpriteMaterial({map:glow,blending:T.AdditiveBlending,depthWrite:false}));sprite.position.set(x,y,z);sprite.scale.setScalar(size);forest.add(sprite)}
 for(let s of [-1,1])for(let z of [-6,-1,4,9,14])shine(s*2.54,1.4,z,4.1)
+// 넓어진 잔디 운동장의 가로등 불빛
+for(let s of [-1,1])for(const [x,z] of [[10,-3],[18,-3],[10,10],[18,10],[10,21],[18,21]])shine(s*x,4.05,z,3.2)
 let motes=Array.from({length:1350},(_,k)=>k%3===1?rnd()*8:rnd()*24-12)
 const flies=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(motes,3)),new T.PointsMaterial({size:.47,map:glow,blending:T.AdditiveBlending,transparent:true,depthWrite:false}));forest.add(flies)
 const aura=new T.Sprite(new T.SpriteMaterial({map:glow,opacity:.75,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));aura.scale.setScalar(3.5);star.add(aura)
@@ -382,7 +384,7 @@ for(let q of [-1,1])B(x+q*.21,1.32,z+.21,.043,.66,.043,0x754511)
 B(x,1.86,z,.26,.26,.26,0xd19b35,.785)}
 label('제33회 한일 늘푸름제',0,6.3,-8.6,9,'#163723')
 }
-const labDoors=[4,0,-4],labAt=z=>labDoors.findIndex(v=>Math.abs(v-z)<1.22)
+const labDoors=[5,1.5,-2],labAt=z=>labDoors.findIndex(v=>Math.abs(v-z)<1.22)
 const juniors=[13,47,48,49,50,51,52,53],seniors=[55,56,57,58]
 const lower=[60,61,62,63],hallRooms=id=>id===43?juniors:id===59?lower:seniors
 let gaonOrigin=14
@@ -676,7 +678,7 @@ setPals([])
 if(party)badge.textContent=party+' · 친구 찾는 중'
 space=i?1.28:1.16
 world.scale.set(space,1,space);treasures.scale.set(space,1,space);star.scale.set(1/space,1,1/space);forest.scale.set(space,1,space)
-world.children.forEach(m=>{if(m.isInstancedMesh)m.dispose();else{m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}});world.clear();forest.visible=!i;scene.background.set(i?skyNow():0x142e39);if(entered)sfx('door');scene.fog=i?null:new T.FogExp2(0x103126,.025);sun.intensity=i?1.75:1.1;boxes=[];walls=[];if(sitAt)standUp();seatSpots=[];idx=i;arrived(i);w=i===10?23:i===0?16:[2,5,9,16,22,24,31,41].includes(i)?3.25:6.5
+world.children.forEach(m=>{if(m.isInstancedMesh)m.dispose();else{m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}});world.clear();forest.visible=!i;scene.background.set(i?skyNow():0x142e39);if(entered)sfx('door');scene.fog=i?null:new T.FogExp2(0x103126,.025);sun.intensity=i?1.75:1.1;boxes=[];walls=[];if(sitAt)standUp();seatSpots=[];idx=i;arrived(i);w=i===10?23:i===0?30:[2,5,9,16,22,24,31,41].includes(i)?3.25:6.5
 p.set(0,0,i?4:11);yaw=h=dy=0;tilt=i?.28:.12;hero.rotation.y=0;const crystal=missions.has(i)
 star.geometry=crystal?gem:original
 star.material.color.set(crystal?0x49eaff:0xffba00)
@@ -692,6 +694,7 @@ for(let k=-12;k<=12;k++){let x=k*2.6;for(let f=0;f<5;f++){let y=f*3;B(x,y+1.5,-1
 label('김 해 한 일 여 자 고 등 학 교',1,14.7,-9.68,14)
 for(let k=0;k<3;k++){B(-6,1.5+k*3,-8,4,.23,.35,blue);for(let s of [-1,1])B(-6+s*.91,1.5+k*2.8,-8,.29,3.55,.38,blue,s*.56)}block(-6,-8,4,1)
 for(let k=0;k<10;k++){B(-29+k*6,4,-22,10,14+k%4,8,0x549876,.4);B(-28+k*6,19+k%3,-35,7,1,5,white)}
+lawn()
 }else{
 for(let k=-9;k<10;k++){B(0,0,k,w*2,.008,.018,0xcbbfad);if(k%3===0)B(0,5.16,k,1.2,.05,1.7,white)}
 for(let k=-Math.floor(w);k<=w;k++)B(k,0,0,.018,.008,20,0xcbbfad)
@@ -1444,7 +1447,7 @@ $('menu').onclick=()=>menu();$('close').onclick=()=>modal.close()
 let lastMap=0
 function drawMap(canvas){
  const g=canvas.getContext('2d'),W=canvas.width,H=canvas.height,small=W<300
- const right=w,far=idx?8.7:15
+ const right=w,far=idx?8.7:24
  const X=x=>15+(W-30)*(x+right)/(right*2),Z=z=>15+(H-30)*(z+9)/(far+9)
  g.fillStyle='#08251f';g.fillRect(0,0,W,H)
  g.fillStyle='#225349';g.fillRect(12,12,W-24,H-24)
@@ -1622,7 +1625,7 @@ function ok(a,b){
   if(idx!==3&&(a>=10||idx===54&&a<=-10)&&!lane)return false
   if(p.z< -1.5&&lane!==flightAt(idx,p.x))return false
  }
- if((idx===43||idx===54||idx===59)&&b< -4.15&&!flightAt(idx,a))return false;if([1,5].includes(idx)&&b< -1.24&&Math.abs(a)>1.28&&Math.abs(a)<1.79&&!(idx===5&&b> -4.24))return false;return Math.abs(a)<w-.6&&b> -8.13&&b<(idx?8.2:15)&&walls.every(([u,v,l,m])=>Math.abs(a-u)>l||Math.abs(b-v)>m)&&npcFree(a,b)}
+ if((idx===43||idx===54||idx===59)&&b< -4.15&&!flightAt(idx,a))return false;if([1,5].includes(idx)&&b< -1.24&&Math.abs(a)>1.28&&Math.abs(a)<1.79&&!(idx===5&&b> -4.24))return false;return Math.abs(a)<w-.6&&b> -8.13&&b<(idx?8.2:24)&&walls.every(([u,v,l,m])=>Math.abs(a-u)>l||Math.abs(b-v)>m)&&npcFree(a,b)}
 if(sitAt&&d>.05)standUp()
 if(!sitAt){if(ok(p.x+dx,p.z))p.x+=dx;if(ok(p.x,p.z+dz))p.z+=dz}
 if(d>.05){hero.rotation.y=Math.atan2(-dx,-dz);time+=dt*12;if(h===0){const k=Math.floor(time/Math.PI);if(k!==stepK){stepK=k;sfx('step')}}}
@@ -2467,9 +2470,9 @@ function populate(i){
  crowd.children.forEach(m=>{m.dispose();m.material.dispose()});crowd.clear();crowdSpots=[]
  let sd=(i*7919+33)%2147483647||1;const rand=()=>(sd=sd*16807%2147483647)/2147483647
  const classroom=[...juniors,...seniors,...year2,...lower].includes(i),hall=!!doors[i]||i===54||i===59,narrow=[2,5,9,16,22,24,31,41].includes(i)
- const count=i===0?6:hall?4:narrow?1:i===76?0:i===42||i===75?1:2+(rand()<.5?1:0)
+ const count=i===0?9:hall?4:narrow?1:i===76?0:i===42||i===75?1:2+(rand()<.5?1:0)
  const gates=hall?[...(doors[i]||[]).map(([x])=>x),...(rear[i]||[]).map(([x])=>x),...(flights[i]||[]).map(([x])=>x),...(i===54||i===59?hallRooms(i).map((_,j,a)=>(j-(a.length-1)/2)*5):[])]:(flights[i]||[]).map(([x])=>x)
- const zLo=i===0?-3:hall?.4:-1.1,zHi=i===0?12.5:hall?5.6:6.7,xMax=i===0?3.9:narrow?w-.72:w-1.05
+ const zLo=i===0?-3:hall?.4:-1.1,zHi=i===0?20:hall?5.6:6.7,xMax=i===0?16:narrow?w-.72:w-1.05
  const free=(x,z)=>walls.every(([u,v,l,m])=>Math.abs(x-u)>l+.3||Math.abs(z-v)>m+.3)
  let tr=((i+11)*48271)%2147483647||1;const trand=()=>(tr=tr*16807%2147483647)/2147483647
  ;(beds[i]||[]).forEach(([x,z,y,a],k)=>{
@@ -2507,7 +2510,7 @@ function populate(i){
   if(gates.some(g=>Math.abs(g-x)<2.7)&&(!hall||z<3.2||(rear[i]||[]).some(([r])=>Math.abs(r-x)<2.7)))continue
   if(!hall&&z>5.2&&Math.abs(x)<2.6)continue
   if(!free(x,z)||crowdSpots.some(([u,v])=>Math.hypot(x-u,z-v)<2.3))continue
-  const kind=i===0?['deer','fox','student','rabbit','owl','rabbit'][n]:rand()<(hall?.18:.25)?['fox','owl','rabbit'][Math.floor(rand()*3)]:'student'
+  const kind=i===0?['deer','fox','student','rabbit','owl','rabbit','student','deer','student'][n]:rand()<(hall?.18:.25)?['fox','owl','rabbit'][Math.floor(rand()*3)]:'student'
   const mesh=npcModel(kind,rand),turn=Math.atan2(x,z-3)+(rand()-.5)*.8
   mesh.position.set(x*space,0,z*space);mesh.rotation.y=turn
   mesh.userData={kind,x,z,turn,home:turn,phase:rand()*6.3,trait:Math.floor(rand()*5),heard:new Set(),first:rand()<.5}
@@ -2888,6 +2891,47 @@ function boothRoom(i){
  }
 }
 function boothPlaque(n,x){const bo=booths[n];if(bo)boothSign(bo.name,'',x,4.72,-4.64,3.3,bo.c)}
+
+// 넓어진 잔디 운동장(장소 0). 학교 앞 넓은 잔디, 원형 고리 쉼터와 곡선 지붕 길, 가로등, 벤치, 화단.
+// 식당·강당 별동은 넣지 않는다.
+function solid(geo,col,x,y,z,ry=0,rx=0){const m=new T.Mesh(geo,new T.MeshLambertMaterial({color:col}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);world.add(m);return m}
+function lawn(){
+ const white=0xf3f4f2,steel=0xd9dde0,grass=0x45622c
+ // 넓은 잔디: 바닥을 넓히고 잔디 깎은 줄무늬
+ B(0,-.12,8,104,.2,64,grass)
+ for(let k=-5;k<=5;k++)if(k)B(k*5.2,-.005,8,2.6,.01,30,k%2?0x4d6d31:0x41602a)
+ // 운동장 둘레 산책로
+ for(const s of [-1,1]){B(s*21.5,-.004,7.5,2,.012,31,0x8c7a5b);B(s*12.2,-.004,22.2,18.6,.012,2,0x8c7a5b)}
+ B(0,-.004,-5.6,46,.012,1.4,0x8c7a5b)
+ // 가로등(불빛은 숲 그룹에 있다)
+ for(const s of [-1,1])for(const [x,z] of [[10,-3],[18,-3],[10,10],[18,10],[10,21],[18,21]]){const lx=s*x
+  B(lx,2,z,.14,4,.14,0x2f3a40);B(lx,4.05,z,.5,.16,.5,0x2f3a40);B(lx,3.9,z,.32,.16,.32,0xfff1b8);B(lx,.08,z,.45,.16,.45,0x2f3a40);block(lx,z,.2,.2)}
+ // 원형 고리 쉼터(왼쪽 잔디): 가운데 기둥 + 층층 고리 + 지붕 고리
+ const cx=-13,cz=11
+ solid(new T.CylinderGeometry(.2,.26,4.6,12),steel,cx,2.3,cz);block(cx,cz,.4,.4)
+ ;[[1.25,1.7],[1.75,2.15],[2.25,2.6],[3.2,4.4]].forEach(([y,r],k)=>{solid(new T.TorusGeometry(r,k===3?.22:.12,8,48),white,cx,y+.9,cz,0,Math.PI/2).scale.set(1,1,k===3?.5:1)})
+ solid(new T.CylinderGeometry(1.2,1.2,.1,32),white,cx,4.15,cz)
+ // 곡선 지붕 길: 쉼터에서 오른쪽 앞으로 휘어진 차양
+ const R=7,ox=cx+R,oz=cz
+ for(let a=Math.PI*.98;a>Math.PI*.44;a-=.085){
+  const x=ox+R*Math.cos(a),z=oz+R*Math.sin(a)
+  solid(new T.BoxGeometry(.72,.12,1.5),white,x,2.85,z,-a)
+  if(Math.round(a/.085)%3===0){solid(new T.CylinderGeometry(.06,.06,2.8,8),steel,x,1.4,z);block(x,z,.12,.12)}
+ }
+ // 쉼터 아래 둥근 벤치(앉을 수 있다)
+ for(let k=0;k<6;k++){const a=k*Math.PI/3,x=cx+1.15*Math.cos(a),z=cz+1.15*Math.sin(a)
+  solid(new T.BoxGeometry(.7,.1,.42),0xb17b52,x,.46,z,-a+Math.PI/2);solid(new T.BoxGeometry(.12,.42,.12),0x5b5f66,x,.21,z)
+  seatSpot(x,z,.51,Math.atan2(Math.cos(a),Math.sin(a)))}
+ // 가로수 길 옆 벤치: 길을 바라본다
+ for(const s of [-1,1])for(const z of [1.5,7.5]){const x=s*6.4
+  B(x,.45,z,.55,.08,1.9,0xb17b52);B(x+s*.27,.78,z,.08,.55,1.9,0xb17b52);for(const d of [-.75,.75])B(x,.22,z+d,.5,.44,.08,0x5b5f66)
+  for(const d of [-.45,.45])seatSpot(x,z+d,.5,s*Math.PI/2);block(x,z,.55,1.9)}
+ // 본관 앞 화단 테두리
+ for(const s of [-1,1])B(s*15.5,.12,-6.6,24,.24,.18,0xd9d3c4)
+ // 오른쪽 잔디 끝: 작은 정원수
+ for(const [x,z] of [[13,15],[16,4],[8,18],[-8,19],[-17,2]]){B(x,.6,z,.22,1.2,.22,0x6b4a2f);B(x,1.5,z,1.3,1,1.3,0x3f7b45);B(x,2.15,z,.8,.6,.8,0x5a9a66)}
+ label('늘푸른 잔디 운동장',0,3.3,20.5,4.6,'#164a37',Math.PI)
+}
 
 build(0);initSave();requestAnimationFrame(frame)
 </script></html>

@@ -153,7 +153,7 @@ $('menu').onclick=()=>menu();$('close').onclick=()=>modal.close()
 let lastMap=0
 function drawMap(canvas){
  const g=canvas.getContext('2d'),W=canvas.width,H=canvas.height,small=W<300
- const right=w,far=idx?8.7:15
+ const right=w,far=idx?8.7:24
  const X=x=>15+(W-30)*(x+right)/(right*2),Z=z=>15+(H-30)*(z+9)/(far+9)
  g.fillStyle='#08251f';g.fillRect(0,0,W,H)
  g.fillStyle='#225349';g.fillRect(12,12,W-24,H-24)
