@@ -15,7 +15,7 @@ def read(name):
 def build():
     questions = json.loads(read('src/quiz.json'))
     from collections import Counter
-    if Counter(q['room'] for q in questions)!=Counter([3,6,11,17,19,26,30,32]+[33,34,35,36,37,72,73,74]*3):
+    if Counter(q['room'] for q in questions[:32])!=Counter([3,6,11,17,19,26,30,32]+[33,34,35,36,37,72,73,74]*3) or any(q.get('trend') for q in questions[:32]) or Counter(q['room'] for q in questions[32:])!=Counter([3,6,11,17,19,26,30,32,33,34,35,36,37,72,73,74]*2) or not all(q.get('trend') for q in questions[32:]):
         raise ValueError('퀴즈 배치 오류')
     for q in questions:
         opts=[q['answer'],*q['wrong']]

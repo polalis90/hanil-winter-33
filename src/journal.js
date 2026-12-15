@@ -61,7 +61,7 @@ function initSave(){
   for(let k of d.stars)if(Number.isInteger(k)&&k>=0&&k<33)got.add(k)
   for(let k of d.seals)if(missions.has(k))seals.add(k)
   for(let k of d.visited)if(locations.includes(k))visited.add(k)
-  for(const k of Array.isArray(d.answered)?d.answered:[])if(Number.isInteger(k)&&k>=8&&k<quiz.length)answered.add(k)
+  for(const k of Array.isArray(d.answered)?d.answered:[])if(Number.isInteger(k)&&missions.has(quiz[k]?.room))answered.add(k)
   for(const m of quiz)if(quiz[d.picks?.[m.room]]?.room===m.room)picks[m.room]=d.picks[m.room]
   stampDate=typeof d.stampDate==='string'?d.stampDate.slice(0,30):''
   stairFrom=d.stairFrom===5?5:1;gaonOrigin=d.gaonOrigin===12?12:14
@@ -101,7 +101,7 @@ function travel(id){
 function openBook(){
  clear()
  $('productionBtn').textContent=storyLabel()
- $('drillBtn').textContent='수정 퀴즈 추가 도전　'+answered.size+' / 24'
+ $('drillBtn').textContent='수정 퀴즈 추가 도전　'+answered.size+' / '+crystalTotal
  $('traveller').textContent=person()+'　/　'+names[idx]
  const stats=[['별빛',got.size,33],['수정 도장',seals.size,8],['일반 퀴즈',starsQuiz.filter(solved).length,8],['방문 장소',visited.size,locations.length]]
  $('stats').innerHTML=stats.map(([label,val,max])=>'<div>'+label+'<b>'+val+' / '+max+'</b><progress value="'+val+'" max="'+max+'"></progress></div>').join('')
@@ -180,7 +180,7 @@ function drawMap(canvas){
 $('drillBtn').onclick=()=>{book.close();drillList()}
 function drillList(){
  const grid=$('drills');grid.replaceChildren()
- $('drillCount').textContent='새 문제 '+answered.size+' / 24  ·  추가 도전은 도장에 영향을 주지 않아요.'
+ $('drillCount').textContent='새 문제 '+answered.size+' / '+crystalTotal+'  ·  추가 도전은 도장에 영향을 주지 않아요.'
  for(const id of stamps){
   const title=document.createElement('h3');title.textContent=names[id];grid.append(title)
   if(!seals.has(id)){
@@ -188,7 +188,7 @@ function drillList(){
   }
   const row=document.createElement('div')
   quiz.map((q,i)=>q.room===id?i:-1).filter(k=>k>=0).forEach((k,i)=>{
-   const el=button((answered.has(k)?'✓ ':'')+'문제 '+(i+1),()=>{$('study').close();ask(k)})
+   const el=button((answered.has(k)?'✓ ':'')+(quiz[k].trend?'✨ ':'')+'문제 '+(i+1),()=>{$('study').close();ask(k)})
    if(answered.has(k))el.className='done'
    row.append(el)
   })

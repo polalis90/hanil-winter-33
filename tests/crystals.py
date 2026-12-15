@@ -31,13 +31,13 @@ with sync_playwright() as q:
   b.find(v=>v.textContent===q.answer).click();if(!seals.has(idx))throw Error('missing award')}""")
   t.tap('#back')
  t.tap('#score');t.tap('#drillBtn')
- for i in range(24):
+ for i in range(t.evaluate('crystalTotal')):
   t.locator('#drills button').nth(i).tap()
   t.evaluate("""()=>{const q=quiz.find(a=>a.question===$('question').textContent);[...$('answers').children].find(x=>x.textContent===q.answer).click()}""")
   t.tap('#back');t.wait_for_selector('#study[open]')
- assert t.evaluate('answered.size===24&&seals.size===8&&got.size===0')
+ assert t.evaluate('answered.size===crystalTotal&&seals.size===8&&got.size===0')
  t.reload();t.tap('#resume')
- assert t.evaluate('answered.size===24&&seals.size===8')
+ assert t.evaluate('answered.size===crystalTotal&&seals.size===8')
  assert not errors,errors
  print('Touch and practice pass')
  b.close()

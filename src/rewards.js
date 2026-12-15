@@ -1,38 +1,42 @@
 const answered=new Set()
+const crystalTotal=quiz.filter(q=>missions.has(q.room)).length
 let practice=false
-function ask(review=-1){
- if(task.open)return
- practice=review>=8
+function ask(review=-1,again=false){
+ if(task.open&&!again)return
+ practice=review>=0
  if(!practice&&!star.visible)return
  task.classList.remove("complete")
  clear()
  const special=practice||missions.has(idx)
  const pool=quiz.map((q,i)=>q.room===idx?i:-1).filter(i=>i>=0)
- if(!practice)picks[idx]??=pool[Math.floor(Math.random()*pool.length)]
+ const easy=pool.filter(i=>quiz[i].trend)
+ if(!practice)picks[idx]??=(easy.length?easy:pool)[Math.floor(Math.random()*(easy.length||pool.length))]
  save()
  const slot=practice?review:picks[idx],q=quiz[slot],choices=[q.answer,...q.wrong]
  for(let i=3;i>0;i--){let j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]]}
- $('typeLabel').textContent=(practice?'◆ 추가 도전':special?'◆ 수정 도장':'★ 일반 퀴즈')+'　·　'+names[q.room]
+ $('typeLabel').textContent=(q.trend?'✨ 트렌드　':'')+(practice?'◆ 추가 도전':special?'◆ 수정 도장':'★ 일반 퀴즈')+'　·　'+names[q.room]
  $('question').textContent=q.question
  $('response').textContent=''
  $('tip').hidden=false
  $('tip').onclick=()=>{$('response').textContent='힌트 · '+q.hint}
  $('answers').replaceChildren()
+ const swap=$('swapQ');swap.hidden=practice||pool.length<2
+ swap.onclick=()=>{if(!task.open||practice)return;picks[idx]=pool[(pool.indexOf(picks[idx])+1)%pool.length];save();sfx('talk');ask(-1,true)}
  for(const text of choices){
   const el=button(text,()=>{
    if(el.disabled||!task.open||!el.isConnected)return
    if(text!==q.answer){el.disabled=true;sfx('wrong');$('response').textContent='다시 도전해 보세요! '+q.hint;task.scrollTop=0;return}
    if(special)answered.add(slot)
    if(practice){
-    save();bell();$('tip').hidden=true;$('answers').replaceChildren()
-    $('question').textContent='정답!　'+answered.size+' / 24'
+    save();bell();$('tip').hidden=true;$('swapQ').hidden=true;$('answers').replaceChildren()
+    $('question').textContent='정답!　'+answered.size+' / '+crystalTotal
     $('response').textContent=q.answer+'\n'+q.explanation
     $('back').textContent='문제 목록으로';task.scrollTop=0;return
    }
    if(special){seals.add(idx);if(seals.size===8)stampDate=today()}
    else{got.add(idx);pendingEnd=got.size===33}
    star.visible=false;save();update();bell()
-   $('answers').replaceChildren();$('tip').hidden=true
+   $('answers').replaceChildren();$('tip').hidden=true;$('swapQ').hidden=true
    $('question').textContent=special?'수정 도장 획득　'+seals.size+' / 8':'별빛 획득　'+got.size+' / 33'
    $('response').textContent='정답 · '+q.answer+'\n'+q.explanation
    $('back').textContent='계속하기'
@@ -41,7 +45,7 @@ function ask(review=-1){
   })
   $('answers').append(el)
  }
- $('back').textContent=practice?'문제 목록으로':'나중에 풀기';task.showModal();task.scrollTop=0
+ $('back').textContent=practice?'문제 목록으로':'나중에 풀기';if(!task.open)task.showModal();task.scrollTop=0
 }
 $('back').onclick=()=>task.close()
 task.onclose=()=>{
