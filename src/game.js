@@ -93,16 +93,19 @@ function enchanted(i){
     B(0,5.13,-8.14,w*2,.28,.32,0x2b5634)
     ivy(s*(w<4?2.23:2.64),5,-8.13,7)
    }
-   if(w>4&&![1,12,15,26,40].includes(i)&&(!classroom||s>0))textile(s*4.28,3.11,-7.64,1.46,false,cloth)
+   if(w>4&&![1,12,15,26,40].includes(i)&&(!classroom||s>0&&!booths[i]))textile(s*4.28,3.11,-7.64,1.46,false,cloth)
    if(w<4)for(let z of [-5.4,2.4])if(i!==5||s<0)textile(s*(w-.52),2.85,z,1.12,false,cloth,-s*Math.PI/2)
   }
-  if(classroom){
+  if(classroom&&!booths[i]?.open){
    for(let s of [-1,1])for(let x of [2.65,4.85])for(let z of [-4,.7,5.4])B(s*x,.946,z,.45,.08,.34,color)
   }
  }
 }
 
-function flush(){enchanted(idx);let m=new T.InstancedMesh(cube,mat,boxes.length),o=new T.Object3D();boxes.forEach(([x,y,z,a,b,c,col,rot],i)=>{o.position.set(x,y,z);o.scale.set(a,b,c);o.rotation.z=rot;o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,new T.Color(col))});world.add(m);populate(idx)}
+function boxMesh(list,material){let m=new T.InstancedMesh(cube,material,list.length),o=new T.Object3D();list.forEach(([x,y,z,a,b,c,col,rot],i)=>{o.position.set(x,y,z);o.scale.set(a,b,c);o.rotation.z=rot;o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,new T.Color(col))});world.add(m);return m}
+// 창밖 풍경은 따로 그려 저녁 하늘에 맞춰 어둡게 한다
+let outBoxes=[];const outMat=new T.MeshLambertMaterial()
+function flush(){enchanted(idx);boxMesh(boxes,mat);if(outBoxes.length){boxMesh(outBoxes,outMat).userData.outdoor=true;outBoxes=[]}populate(idx)}
 function part(x,y,z,a,b,c,col){let o=new T.Mesh(cube,new T.MeshLambertMaterial({color:col}));o.position.set(x,y,z);o.scale.set(a,b,c);hero.add(o);return o}
 let legs=[],arms=[]
 for(let s of [-1,1]){legs.push(part(s*.15,.28,0,.25,.55,.29,ink));arms.push(part(s*.4,.85,0,.19,.57,.32,0x157051));part(s*.16,1.52,-.35,.06,.09,.03,ink)}
@@ -234,7 +237,8 @@ function curtain(s,top){const x=s*(w-.1),d=17.3
  B(x,.1,0,.3,.24,d,frameCol);B(x,top-.14,0,.3,.28,d,frameCol);B(x,1.05,0,.14,.07,d,frameCol);B(x,top*.66,0,.14,.08,d,frameCol)
  for(let z=-d/2;z<=d/2+.01;z+=d/6)B(x,top/2,z,.22,top,.16,frameCol)
  pane(x,top/2,0,d,top,Math.PI/2)}
-function scenery(i){
+function scenery(i){const keep=boxes;boxes=outBoxes;try{sceneryView(i)}finally{outBoxes=boxes;boxes=keep}}
+function sceneryView(i){
  const f=Math.max(2,floorOf(i)),g=-(f-1)*4.2-.32;let seed=i*977+31
  const rn=()=>(seed=seed*16807%2147483647)/2147483647
  B(0,g,12,2*w+150,.2,110,0x9cc97b)
@@ -353,6 +357,7 @@ function corridor(i){
   B(x+1.23,1.39,-4.61,.12,.4,.09,ink)
   B(x,.04,-3.87,3.75,.04,1.9,teal)
   label(n===54?'학생 쉼터 · 3-1~4':n===72?'학생 쉼터 · 진로실 방면':names[n],x,3.95,-4.68,i===10?4:4.35)
+  boothPlaque(n,x)
  }
  for(let [x,n] of rear[i]){
   B(x,1.8,8.12,3.5,3.6,.2,wood);B(x,1.65,7.91,3.13,3.25,.15,glass)
@@ -448,7 +453,7 @@ setPals([])
 if(party)badge.textContent=party+' · 친구 찾는 중'
 space=i?1.28:1.16
 world.scale.set(space,1,space);treasures.scale.set(space,1,space);star.scale.set(1/space,1,1/space);forest.scale.set(space,1,space)
-world.children.forEach(m=>{if(m.isInstancedMesh)m.dispose();else{m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}});world.clear();forest.visible=!i;scene.background.set(i?0xb4d5e6:0x142e39);scene.fog=i?null:new T.FogExp2(0x103126,.025);sun.intensity=i?1.75:1.1;boxes=[];walls=[];idx=i;arrived(i);w=i===10?23:i===0?16:[2,5,9,16,22,24,31,41].includes(i)?3.25:6.5
+world.children.forEach(m=>{if(m.isInstancedMesh)m.dispose();else{m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}});world.clear();forest.visible=!i;scene.background.set(i?skyNow():0x142e39);if(entered)sfx('door');scene.fog=i?null:new T.FogExp2(0x103126,.025);sun.intensity=i?1.75:1.1;boxes=[];walls=[];idx=i;arrived(i);w=i===10?23:i===0?16:[2,5,9,16,22,24,31,41].includes(i)?3.25:6.5
 p.set(0,0,i?4:11);yaw=h=dy=0;tilt=i?.28:.12;hero.rotation.y=0;const crystal=missions.has(i)
 star.geometry=crystal?gem:original
 star.material.color.set(crystal?0x49eaff:0xffba00)
@@ -545,8 +550,8 @@ B(-4,2.35,-3,4.75,4.7,.5,wood);B(-4,1.8,-2.64,3,3.6,.24,ink);block(-4,-3,4.75,.9
 for(let s of [-1,1])B(-4+s*.68,1.72,-2.5,1.2,3.1,.1,0xc6e2e4)
 label('가온  •  STUDY CAFE',-4,4.04,-2.6,4,'#443126')
 }
-if(juniors.includes(i)||seniors.includes(i)||lower.includes(i)||year2.includes(i)){label(names[i],0,3.6,-8,4);for(let s of [-1,1])for(let x of [2.65,4.85])for(let z=-4;z<6;z+=2.35)desk(s*x,z,white,0x873f29)
-B(-4,2.58,-8.84,4,2.2,.16,white);B(-4,2.58,-8.7,4,2.2,.16,ink);label('✦  숲속 모험 교실  ✦',-4,2.7,-8.58,3.7,'#152a38');}
+if(juniors.includes(i)||seniors.includes(i)||lower.includes(i)||year2.includes(i)){const bo=booths[i];label(names[i],0,bo?3.25:3.6,-8,4);if(!bo?.open)for(let s of [-1,1])for(let x of [2.65,4.85])for(let z=-4;z<6;z+=2.35)desk(s*x,z,white,0x873f29)
+B(-4,2.58,-8.84,4,2.2,.16,white);B(-4,2.58,-8.7,4,2.2,.16,ink);label(bo?'✦  '+bo.sub+'  ✦':'✦  숲속 모험 교실  ✦',-4,2.7,-8.58,3.7,'#152a38');boothRoom(i)}
 if(i===73||i===74){
  label(names[i],0,3.95,-8.2,4)
  if(i===73){
@@ -700,7 +705,7 @@ cv.onpointerup=e=>{
  if(Math.hypot(dx,dy)<27||ray.intersectObject(star,false).length)ask()
 }
 cv.onlostpointercapture=()=>{drag=null;tapAt=null}
-function jump(){if(h===0)dy=5}
+function jump(){if(h===0){dy=5;sfx('jump')}}
 $('jump').onpointerdown=jump;onkeydown=e=>{if(!$('study').open&&!fx_glade.open&&lobby.hidden&&!book.open&&!$('eraseBox').open&&!guide.open&&!$('task').open&&!modal.open&&$('cover').hidden){keys[e.code]=1;if(e.code==='Space'){e.preventDefault();jump()}}};onkeyup=e=>keys[e.code]=0;onblur=clear
 let space=1,p=new T.Vector3(),last=performance.now()
 function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;if($('study').open||fx_glade.open||document.hidden||book.open||$('eraseBox').open||guide.open||!lobby.hidden||$('task').open||modal.open||!$('cover').hidden)return
@@ -727,13 +732,14 @@ function ok(a,b){
  }
  if((idx===43||idx===54||idx===59)&&b< -4.15&&!flightAt(idx,a))return false;if([1,5].includes(idx)&&b< -1.24&&Math.abs(a)>1.28&&Math.abs(a)<1.79&&!(idx===5&&b> -4.24))return false;return Math.abs(a)<w-.6&&b> -8.13&&b<(idx?8.2:15)&&walls.every(([u,v,l,m])=>Math.abs(a-u)>l||Math.abs(b-v)>m)&&npcFree(a,b)}
 if(ok(p.x+dx,p.z))p.x+=dx;if(ok(p.x,p.z+dz))p.z+=dz
-if(d>.05){hero.rotation.y=Math.atan2(-dx,-dz);time+=dt*12}
+if(d>.05){hero.rotation.y=Math.atan2(-dx,-dz);time+=dt*12;if(h===0){const k=Math.floor(time/Math.PI);if(k!==stepK){stepK=k;sfx('step')}}}
+skyTick(now)
 dy-=dt*13;h=Math.max(0,h+dy*dt);ground=flights[idx]?flightHeight(idx,p.x,p.z):[1,5].includes(idx)&&Math.abs(p.x)<1.5?Math.max(0,Math.min(12,Math.floor(idx===5?(-p.z-4.24)/.24:(-p.z-1.25)*2)+1))*.2:0;p.y=ground+h;shadow.position.set(p.x*space,ground+.055,p.z*space)
 legs.forEach((v,i)=>{v.rotation.x=(h?.48:d>.05?.6*Math.sin(time):0)*(i?1:-1);arms[i].rotation.x=-v.rotation.x})
 star.rotation.y=yaw+.82*Math.sin(now*.003);star.position.y=(idx?2.25:3.55)+.13*Math.sin(now*.004)
 const nearStar=Math.hypot(p.x-star.position.x,p.z-star.position.z)<1.18
 if(!nearStar)skippedRoom=-1
-if(star.visible&&nearStar&&skippedRoom!==idx){if(missions.has(idx)||starsQuiz.includes(idx)){ask();return}star.visible=false;got.add(idx);save();if(idx===32)bell();update();finish()}
+if(star.visible&&nearStar&&skippedRoom!==idx){if(missions.has(idx)||starsQuiz.includes(idx)){ask();return}star.visible=false;got.add(idx);save();if(idx===32)bell();else sfx('star');update();finish()}
 
 crowdTick(now,dt)
 if(p.z< -7.05&&flightAt(idx,p.x)){takeFlight(flightAt(idx,p.x));return}

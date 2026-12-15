@@ -21,7 +21,7 @@ function ask(review=-1){
  for(const text of choices){
   const el=button(text,()=>{
    if(el.disabled||!task.open||!el.isConnected)return
-   if(text!==q.answer){el.disabled=true;$('response').textContent='다시 도전해 보세요! '+q.hint;task.scrollTop=0;return}
+   if(text!==q.answer){el.disabled=true;sfx('wrong');$('response').textContent='다시 도전해 보세요! '+q.hint;task.scrollTop=0;return}
    if(special)answered.add(slot)
    if(practice){
     save();bell();$('tip').hidden=true;$('answers').replaceChildren()

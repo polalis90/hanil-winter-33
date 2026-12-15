@@ -204,7 +204,7 @@ const npcSay=document.createElement('div');npcSay.id='npcSay';npcSay.hidden=true
 const npcAt=new T.Vector3(),npcO=new T.Object3D()
 function npcBubble(name,text){
  npcSay.innerHTML='';const b=document.createElement('b'),span=document.createElement('span')
- b.textContent='✦ '+name+' ✦';span.textContent=text;npcSay.append(b,span);npcSay.hidden=false
+ b.textContent='✦ '+name+' ✦';span.textContent=text;npcSay.append(b,span);npcSay.hidden=false;sfx('talk')
  return npcSay
 }
 function dropBubble(){crowdTalk=null;npcSay.hidden=true}
@@ -213,7 +213,7 @@ function placeBubble(u){
  if(npcAt.z>1||Math.abs(npcAt.x)>1.3){npcSay.style.visibility='hidden';return}
  const W=innerWidth,H=innerHeight,bw=npcSay.offsetWidth,bh=npcSay.offsetHeight
  let x=Math.max(8,Math.min(W-bw-8,(npcAt.x+1)/2*W-bw/2)),y=Math.max(64,(1-npcAt.y)/2*H-bh-6)
- for(const id of ['radar','leafBtn','hint','partyStatus']){const e=$(id);if(!e||e.hidden)continue;const r=e.getBoundingClientRect()
+ for(const id of ['radar','leafBtn','hint','partyStatus','coach','toast']){const e=$(id);if(!e||e.hidden)continue;const r=e.getBoundingClientRect()
   if(r.width&&x<r.right+4&&x+bw>r.left-4&&y<r.bottom+4&&y+bh>r.top-4)y=r.bottom+6}
  y=Math.min(y,H-bh-130)
  npcSay.style.visibility='';npcSay.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px)'
