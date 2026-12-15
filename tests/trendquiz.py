@@ -11,6 +11,7 @@ with sync_playwright() as q:
  t.set_default_timeout(55000)
  t.tap('#play');t.tap('#enter')
  # the original 32 keep their order; trend questions are appended
+ assert t.evaluate('starsQuiz.length===8&&stamps.length===8')
  assert t.evaluate('quiz.length===64&&quiz.slice(0,32).every(q=>!q.trend)&&quiz.slice(32).every(q=>q.trend)&&crystalTotal===40')
  for room in [3,33,74]:
   t.evaluate(f'build({room})');t.wait_for_timeout(200)
@@ -28,6 +29,10 @@ with sync_playwright() as q:
   assert t.evaluate("$('swapQ').hidden")
   t.tap('#back')
  assert t.evaluate('got.has(3)&&seals.has(33)&&seals.has(74)')
+ t.evaluate('openBook()')
+ st=t.evaluate("[$('stats').textContent,$('regularList').children.length]")
+ assert '일반 퀴즈1 / 8' in st[0] and st[1]==8,st
+ t.evaluate("$('journal').close()")
  pick=t.evaluate('picks[33]')
  t.evaluate('save()');t.reload();t.tap('#resume')
  assert t.evaluate(f'picks[33]==={pick}&&seals.has(33)')

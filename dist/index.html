@@ -1710,7 +1710,7 @@ const quiz=[
     "trend": true
   }
 ]
-const starsQuiz=quiz.filter(q=>q.room<33).map(q=>q.room)
+const starsQuiz=[...new Set(quiz.filter(q=>q.room<33).map(q=>q.room))]
 const stamps=[...new Set(quiz.filter(q=>q.room>=33).map(q=>q.room))]
 const missions=new Set(stamps)
 const visited=new Set(),seals=new Set(),picks={}
