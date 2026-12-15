@@ -216,7 +216,7 @@ function drillList(){
 $('endStudy').onclick=()=>{$('study').close();openBook()}
 function guidedGo(k){if(k===idx){toast('✨ 바로 이곳에 있어요! 주위를 둘러보세요',true);return true}if(warps>=WARP_MAX)return false;warps++;travel(k);save();toast('🍃 루미의 지름길　남은 횟수 '+(WARP_MAX-warps)+' / '+WARP_MAX,true);return true}
 function wayHint(k){
- if(k>=79)return '별관 '+names[k]+' · 잔디광장 오른쪽 별관 건물'+(k===81?'의 바깥 계단으로 올라가요':'으로 걸어 들어가요')+(k===81?' (별빛은 무대 위!)':'')
+ if(k>=79)return '별관 '+names[k]+' · 잔디광장 오른쪽 별관'+(k===81?' · 급식소 바로 앞 바깥 계단으로 2층에 올라가요':k===79?' · 본관 쪽 첫 번째 문이에요':' · 계단 지나 오른쪽 통유리 가게예요')+(k===81?' (별빛은 무대 위!)':'')
  const via=previous(k),f=floorOf(k)
  return (names[k].startsWith(f+'층')?'':f+'층 ')+names[k]+(booths[k]?' · '+booths[k].name:'')+(via!==k&&names[via]?' · '+names[via]+'에서 들어가요':'')+' · 지도에서 층을 보고 계단으로 가 보세요'
 }

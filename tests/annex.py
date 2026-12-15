@@ -13,16 +13,19 @@ with sync_playwright() as q:
  t.evaluate("$('coach').hidden=true")
  res={}
  # 잔디광장에서 별관 문으로 걸어 들어간다
- for room,z in [(79,-7.5),(80,4.2),(81,10)]:
+ for room,z in [(79,-6.4),(81,-1.8),(80,4.2)]:
   t.evaluate(f'build(0);crowd.clear();crowdSpots.length=0;p.set(22,0,{z});yaw=-Math.PI/2;keys={{ArrowUp:true}}')
-  hint=''
+  hint='';top=0
   for _ in range(80):
    t.wait_for_timeout(60)
    if t.evaluate('idx')==room:break
+   top=max(top,t.evaluate('p.y'))
    if t.evaluate('p.x')>26.7:hint=hint or t.evaluate("$('hint').textContent")
   t.evaluate('keys={}')
   assert t.evaluate('idx')==room,(room,t.evaluate('[idx,p.x,p.z]'))
   assert '→' in hint,(room,hint)
+  # 대강당은 급식소 앞 바깥 계단을 올라가야 들어간다
+  assert (top>2 if room==81 else top<.1),(room,top)
   info=t.evaluate("({seats:seatSpots.length,npc:crowd.children.length,title:$('room').textContent,exit:!$('exitRoom').hidden})")
   assert info['seats']>0 and info['npc']>=2 and info['exit'],info
   # 빈 의자를 찾아 앉고 일어선다
@@ -35,6 +38,10 @@ with sync_playwright() as q:
   t.evaluate('leave()')
   pos=t.evaluate('[idx,p.x,p.z]')
   assert pos[0]==0 and pos[1]>26 and abs(pos[2]-z)<.1,pos
+  # 나온 뒤 카메라가 별관 벽 안으로 들어가 화면이 비지 않는다(14차)
+  t.wait_for_timeout(250)
+  camx=t.evaluate('cam.position.x');assert camx<31.9*t.evaluate('space')-.2,(room,camx)
+  t.evaluate('yaw=Math.PI/2+.6');t.wait_for_timeout(150);assert t.evaluate('cam.position.x')<31.9*t.evaluate('space')-.2,room
   res[room]=info
  # 2층 대강당: 무대, 풍선, 교훈 글
  t.evaluate('build(81)')

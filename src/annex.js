@@ -2,8 +2,11 @@
 // 본관 층 지도·통로·문제에는 넣지 않는다(지도 목록에는 '별관' 묶음으로만 보인다).
 const annexIds=[79,80,81]
 // 잔디광장에서 들어가는 자리: [z 최소, z 최대, 장소, 안내]
-const annexGates=[[-11.4,-3.6,79,'급식소 들어가기 →'],[1.6,6.8,80,'CU 편의점 들어가기 →'],[8.4,12,81,'2층 대강당 계단 오르기 →']]
-const annexDoorZ={79:-7.5,80:4.2,81:10}
+// 14차: 사용자 설명대로 북쪽부터 급식소 → 급식소 바로 앞 바깥 계단(2층 대강당) → CU 편의점
+const annexGates=[[-8.2,-3.9,79,'급식소 들어가기 →'],[-3,-.6,81,'계단으로 2층 대강당 올라가기 →'],[1.6,6.8,80,'CU 편의점 들어가기 →']]
+const annexDoorZ={79:-6.4,80:4.2,81:-1.8}
+// 잔디광장 쪽 바깥 계단 높이(x 23부터 올라가 x 29.4에서 2층 문 앞)
+function lawnStair(x,z){if(Math.abs(z+1.8)>1.3||x<23)return 0;return Math.min(3.9,(Math.floor((x-23)/.5)+1)*.3)}
 let balloonGeo,balloonMat,annexHint=false
 function balloons(list){
  balloonGeo??=new T.SphereGeometry(1,14,10);balloonMat??=new T.MeshLambertMaterial({color:0xffffff})

@@ -743,7 +743,7 @@ if(sitAt&&d>.05)standUp()
 if(!sitAt){if(ok(p.x+dx,p.z))p.x+=dx;if(ok(p.x,p.z+dz))p.z+=dz}
 if(d>.05){hero.rotation.y=Math.atan2(-dx,-dz);time+=dt*12;if(h===0){const k=Math.floor(time/Math.PI);if(k!==stepK){stepK=k;sfx('step')}}}
 skyTick(now)
-dy-=dt*13;h=Math.max(0,h+dy*dt);ground=idx===81?stageHeight(p.x,p.z):flights[idx]?flightHeight(idx,p.x,p.z):[1,5].includes(idx)&&Math.abs(p.x)<1.5?Math.max(0,Math.min(12,Math.floor(idx===5?(-p.z-4.24)/.24:(-p.z-1.25)*2)+1))*.2:0;p.y=ground+h;shadow.position.set(p.x*space,ground+.055,p.z*space)
+dy-=dt*13;h=Math.max(0,h+dy*dt);ground=!idx?lawnStair(p.x,p.z):idx===81?stageHeight(p.x,p.z):flights[idx]?flightHeight(idx,p.x,p.z):[1,5].includes(idx)&&Math.abs(p.x)<1.5?Math.max(0,Math.min(12,Math.floor(idx===5?(-p.z-4.24)/.24:(-p.z-1.25)*2)+1))*.2:0;p.y=ground+h;shadow.position.set(p.x*space,ground+.055,p.z*space)
 if(idx===81)stageTick()
 legs.forEach((v,i)=>{v.rotation.x=(h?.48:d>.05?.6*Math.sin(time):0)*(i?1:-1);arms[i].rotation.x=-v.rotation.x})
 sitTick()
@@ -770,6 +770,7 @@ if(sideRooms[idx]){const side=idx===41?-1:1,d=sideRooms[idx].find(([z])=>Math.ab
  else if(sideHint){sideHint=false;update()}}
 if(idx<42&&idx!==12&&idx!==13&&idx!==10&&idx!==3&&![6,7,8].includes(idx)&&p.z< -7.2&&Math.abs(p.x)<1.85){let dest=nextRoom(idx);if(idx===14)gaonOrigin=14;if(dest===9){stairFrom=idx;clear();build(10);p.set(stairFrom===5?30:-2,0,2);if(!got.has(9)){got.add(9);visited.add(9);save();update();finish()}return}clear();build(dest);return}
 renderHall();function renderHall(){let dist=idx?4.3:6
+if(!idx&&p.x>18&&s>0&&p.z>-17&&p.z<12)dist=Math.max(.7,Math.min(dist,(30.9-p.x)*space/s))
 if(idx){dist=Math.min(dist,(w-.55-Math.sign(s)*p.x)/Math.max(.001,Math.abs(s)),((doors[idx]||idx===43||idx===54||idx===59?7.7:8.28)-Math.sign(c)*p.z)/Math.max(.001,Math.abs(c)),(4.94-p.y-1.53)/Math.max(.001,Math.sin(tilt)));dist=Math.max(.1,dist)}
 hero.position.set(p.x*space,p.y,p.z*space)
 for(const {mesh,goal,gear} of pals.values()){mesh.position.lerp(goal,1-Math.exp(-dt*3));if(gear){gear.position.copy(mesh.position);gear.rotation.copy(mesh.rotation)}}
