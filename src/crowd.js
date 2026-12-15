@@ -194,7 +194,7 @@ const teacherRooms=new Set([79,75,77,78,3,6,7,8,11,13,19,21,25,26,27,28,30,32,34
 const gownRooms=new Set([6,7,8,11,45,78])
 function npcLines(kind,trait=0){
  const roomStar=star.visible,crystal=missions.has(idx),left=33-got.size
- const here=roomStar?(crystal?'파란 수정에 다가가면 문제가 나와. 힌트도 있으니 걱정 마!':'이 장소 어딘가에 금빛 별이 떠 있어. 찾아봐!'):idx<33&&got.has(idx)?'여기 별빛은 벌써 찾았구나! 다음 장소로 가 보자':crystal&&seals.has(idx)?'여기 수정 도장은 벌써 받았네! 멋지다':names[idx]+'도 천천히 둘러봐'
+ const here=roomStar?(crystal?'파란 수정에 다가가면 문제가 나와. 힌트도 있으니 걱정 마!':'이 장소 어딘가에 금빛 별이 떠 있어. 찾아봐!'):starAt(idx)>=0&&got.has(starAt(idx))?'여기 별빛은 벌써 찾았구나! 다음 장소로 가 보자':crystal&&seals.has(idx)?'여기 수정 도장은 벌써 받았네! 멋지다':names[idx]+'도 천천히 둘러봐'
  const progress=['별빛 '+got.size+'/33 · 도장 '+seals.size+'/8 모았네!',got.size===0?'첫 별빛을 찾으러 가 볼까?':left?'별빛이 '+left+'개 남았어. 힘내!':'별빛 33개 완성! 북극성이 환하게 빛나',seals.size===8?'수정 도장 8개를 다 모았구나! 대단해':'파란 수정 도장은 '+(8-seals.size)+'개 남았어']
  const place=(roomTalk.find(([ids])=>ids.includes(idx))||[0,[]])[1]
  if(kind==='student')return [names[idx]+'에 온 걸 환영해!',here,...progress,'오른쪽 아래 💾 저장을 누르면 나중에 이어서 할 수 있어',...npcTalk[npcTraits[trait%5]].filter(l=>onlineMode||!l.includes('함께하기')),...place]

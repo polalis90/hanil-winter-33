@@ -215,7 +215,7 @@ function meet(){
  let line=ready(here)?'쉿! 방금 모은 빛이 나무껍질 사이로 새어 나와. 문을 열어 볼까?':here>=0&&!got.has(idx)?'이곳의 금빛 별을 먼저 모아 줘. 그러면 숨은 문이 열릴 거야.':target<0?'세 상자를 모두 열었네! 오늘은 어떤 모습으로 사진을 남길까?':['책등마다 숲의 이야기가 잠든 1층으로 가 봐.','3층 가온에서 조용히 공부하는 곳을 찾아봐.','5층에서 직접 무언가를 만드는 공방을 찾아봐.'][target]
  fx_panel('friend','안녕, '+person()+'!',line+'\n'+(n?'별빛 '+(n-got.size)+'개를 더 모으면 ‘'+greens[rank()+1]+'’이 열려.':'모든 별빛이 숲으로 돌아왔어.'))
  if(ready(here))fx_action('숨은 문 열기　→',()=>treasure(here),'gold')
- else if(target>=0&&target!==here)fx_action('보물 단서 따라가기　→',()=>{shut();travel(portals[target])},'gold')
+ else if(target>=0&&target!==here)fx_action(warps<WARP_MAX?'보물 단서 따라가기 → (지름길 '+(WARP_MAX-warps)+'번 남음)':'💡 보물 단서 힌트 듣기',()=>{if(warps<WARP_MAX){shut();guidedGo(portals[target])}else{$('gladeCopy').textContent='💡 '+wayHint(portals[target])+'\n지름길은 다 썼어. 이제 직접 걸어가 보자! 그곳의 금빛 별을 모은 뒤 나를 불러 줘.';fx_glade.scrollTop=0}},'gold')
  if(complete())fx_action('북극성 엔딩 보기',finale,'gold')
  fx_action(storyLabel(),showScript,'wide')
  fx_action('숲은 어떻게 변해?',()=>{
@@ -226,6 +226,7 @@ function meet(){
  fx_action('의상실  '+gifts.filter((_,i)=>loot&(1<<i)).length+'/3',wardrobe)
  fx_action('친구 포토존',photoZone)
  fx_action('다음 별빛과 도장 찾기',()=>{shut();openBook()},'wide')
+ fx_action('💡 다음 목표 힌트',()=>{const n=[...Array(33).keys(),...stamps].find(k=>!solved(k));$('gladeCopy').textContent=n===undefined?'모든 빛을 모았어! 북극성 엔딩을 보러 가자.':'💡 '+wayHint(starRoom(n));fx_glade.scrollTop=0},'wide')
 }
 function treasure(i){
  if(i<0||!ready(i)||idx!==portals[i])return

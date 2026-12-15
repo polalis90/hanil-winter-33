@@ -4,6 +4,11 @@ const stampOrder=[75,77,42,49,55,71,72,35],stampSet=new Set(quiz.filter(q=>q.roo
 const stamps=stampOrder.filter(r=>stampSet.has(r))
 // 예전 저장(4·5층 도장)의 장소 번호를 새 장소로 옮긴다
 const stampMove={33:49,34:71,36:55,37:75,73:77,74:42}
+// 13차: 별빛 두 개를 별관으로 옮겼다(가온 창가 복도 16 → CU 편의점 80, 음악실 입구 31 → 2층 대강당 81). 저장에는 원래 번호(16·31)로 남는다
+const starMove={16:80,31:81},starRoom=k=>starMove[k]??k
+const starAt=i=>{for(const k in starMove)if(starMove[k]===i)return +k;return i<33&&!(i in starMove)?i:-1}
+// 루미·수첩·지도의 바로 이동(지름길)은 5번까지, 그 뒤에는 길 힌트만
+const WARP_MAX=5;let warps=0
 const missions=new Set(stamps)
 const visited=new Set(),seals=new Set(),picks={}
 let original=star.geometry,gem=new T.OctahedronGeometry(.62),skippedRoom=-1
@@ -28,7 +33,7 @@ function save(){
  if(!saveEnabled||!entered)return
  if(!doneAt&&!legacyDone&&complete())doneAt=fullTime()
  try{
-  const data={scriptPath,collection,answered:[...answered],loot,costume,endingSeen,stars:[...got],seals:[...seals],visited:[...visited],picks,stampDate,doneAt,room:idx,
+  const data={scriptPath,collection,answered:[...answered],loot,costume,endingSeen,stars:[...got],seals:[...seals],visited:[...visited],picks,stampDate,doneAt,warps,room:idx,
    choice,nick:$('nick').value,at:Date.now(),stairFrom,gaonOrigin}
   localStorage.setItem(key,JSON.stringify(data));canWrite=true
   saveTime=new Date(data.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})
@@ -73,6 +78,7 @@ function initSave(){
   for(const k of Array.isArray(d.answered)?d.answered:[])if(Number.isInteger(k)&&missions.has(quiz[k]?.room))answered.add(k)
   for(const [r,v] of Object.entries(d.picks&&typeof d.picks==='object'?d.picks:{})){const nr=stampMove[r]??+r;if(Number.isInteger(v)&&quiz[v]?.room===nr)picks[nr]=v}
   stampDate=typeof d.stampDate==='string'?d.stampDate.slice(0,30):''
+  warps=Math.max(0,Math.min(WARP_MAX,d.warps|0))
   doneAt=typeof d.doneAt==='string'?d.doneAt.slice(0,40):'';legacyDone=!doneAt&&complete()
   stairFrom=d.stairFrom===5?5:1;gaonOrigin=d.gaonOrigin===12?12:14
   choice.forEach((_,j)=>{const v=d.choice?.[j];if(Number.isInteger(v)&&v>=0&&v<sets[j].length-1)choice[j]=v})
@@ -124,9 +130,9 @@ function openBook(){
    dest.append(el)
   }
  }
- let next=[...Array(33).keys(),...stamps].find(k=>!solved(k))
- $('nextQuest').textContent=next===undefined?'모든 임무 완료 · 인증서 보기':'다음 목표　'+names[next]+' →'
- $('nextQuest').onclick=()=>{book.close();if(next===undefined)certificate();else travel(next)}
+ let next=[...Array(33).keys(),...stamps].find(k=>!solved(k));if(next!==undefined)next=starRoom(next)
+ $('nextQuest').textContent=next===undefined?'모든 임무 완료 · 인증서 보기':warps<WARP_MAX?'다음 목표　'+names[next]+' → (지름길 '+(WARP_MAX-warps)+'번 남음)':'다음 목표 힌트 · '+names[next]
+ $('nextQuest').onclick=()=>{if(next===undefined){book.close();certificate();return}if(warps<WARP_MAX){book.close();guidedGo(next)}else $('nextQuest').textContent='💡 '+wayHint(next)}
  $('getCert').hidden=seals.size!==8;$('seeStars').hidden=got.size!==33
  $('stampBoardBook').replaceChildren(stampBoard(),giftBox())
  $('forestEnd').hidden=!complete();book.showModal();book.scrollTop=0
@@ -150,16 +156,16 @@ function menu(){
   title.textContent=(n===6?'별관 (급식소 · CU · 대강당)':n?n+'층':'야외')+'　'+rooms.filter(k=>visited.has(k)).length+'/'+rooms.length
   list.append(title)
   for(const k of rooms){
-   const el=button((k===idx?'● ':visited.has(k)?'✓ ':'○ ')+names[k]+(k<33?(got.has(k)?' ★':starsQuiz.includes(k)?' ？':' ☆'):missions.has(k)?(seals.has(k)?' ◆':' ◇'):''),()=>travel(k))
+   const el=button((k===idx?'● ':visited.has(k)?'✓ ':'○ ')+names[k]+(starAt(k)>=0?(got.has(starAt(k))?' ★':starsQuiz.includes(k)?' ？':' ☆'):missions.has(k)?(seals.has(k)?' ◆':' ◇'):''),()=>travel(k))
    if(visited.has(k))el.classList.add('seen')
    if(idx===k)el.classList.add('current')
    list.append(el)
   }
  }
- $('quick').textContent=seals.size===8?'인증서 보기':'다음 파란 수정　'+seals.size+' / 8 →'
+ $('quick').textContent=seals.size===8?'인증서 보기':warps<WARP_MAX?'도장 여행 · 다음 파란 수정 '+seals.size+' / 8 → (지름길 '+(WARP_MAX-warps)+'번)':'다음 파란 수정 힌트 보기 · '+seals.size+' / 8'
  modal.showModal();modal.scrollTop=0
 }
-$('quick').onclick=()=>{const n=stamps.find(k=>!seals.has(k));modal.close();if(n)travel(n);else certificate()}
+$('quick').onclick=()=>{const n=stamps.find(k=>!seals.has(k));if(!n){modal.close();certificate();return}if(warps<WARP_MAX){modal.close();guidedGo(n)}else $('location').textContent='💡 '+wayHint(n)}
 $('menu').onclick=()=>menu();$('close').onclick=()=>modal.close()
 let lastMap=0
 function drawMap(canvas){
@@ -208,3 +214,9 @@ function drillList(){
  $('study').showModal()
 }
 $('endStudy').onclick=()=>{$('study').close();openBook()}
+function guidedGo(k){if(k===idx){toast('✨ 바로 이곳에 있어요! 주위를 둘러보세요',true);return true}if(warps>=WARP_MAX)return false;warps++;travel(k);save();toast('🍃 루미의 지름길　남은 횟수 '+(WARP_MAX-warps)+' / '+WARP_MAX,true);return true}
+function wayHint(k){
+ if(k>=79)return '별관 '+names[k]+' · 잔디광장 오른쪽 별관 건물'+(k===81?'의 바깥 계단으로 올라가요':'으로 걸어 들어가요')+(k===81?' (별빛은 무대 위!)':'')
+ const via=previous(k),f=floorOf(k)
+ return (names[k].startsWith(f+'층')?'':f+'층 ')+names[k]+(booths[k]?' · '+booths[k].name:'')+(via!==k&&names[via]?' · '+names[via]+'에서 들어가요':'')+' · 지도에서 층을 보고 계단으로 가 보세요'
+}

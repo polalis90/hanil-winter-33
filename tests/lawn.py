@@ -19,7 +19,7 @@ with sync_playwright() as q:
   p.set(0,0,-5);yaw=0;walk('ArrowUp',120);const door=idx
   return {east,west,south,sit,door,w}}""")
  assert r['east']>25 and r['west']<-25 and r['south']>22,r
- assert all(l=='앉기' and s for l,s in r['sit']),r
+ assert all('앉기' in l and s for l,s in r['sit']),r
  assert r['door']==1,r
  assert not errors,errors
  print('lawn ok',r)

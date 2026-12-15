@@ -461,8 +461,9 @@ p.set(0,0,i?4:11);yaw=h=dy=0;tilt=i?.28:.12;hero.rotation.y=0;const crystal=miss
 star.geometry=crystal?gem:original
 star.material.color.set(crystal?0x49eaff:0xffba00)
 star.material.emissive.set(crystal?0x0052ad:0x995500)
-star.visible=crystal?!seals.has(i):i<33&&!got.has(i)
+const sk=starAt(i);star.visible=crystal?!seals.has(i):sk>=0&&!got.has(sk)
 star.position.set(i===72?-1.72:[1,4,10,11,12,14,15,19,25].includes(i)?(i===14?-2:i===25?1.5:2):i%2?.72:-.72,1.3,i?0:4)
+if(i===80)star.position.set(0,1.3,-6.4);if(i===81)star.position.set(2.2,2.2,-7.2)
 if(i===43||i===54||i===59){w=i===43?23:i===59?18:14;schoolHall(i);return}
 if(doors[i]){corridor(i);return}
 let stair=i===1||i===5,top=stair?2.4:0,frame=i===10?red:blue
@@ -688,7 +689,7 @@ B(0,top+.024,-7.8,3.7,.04,1.45,teal)
 const quiz=/*@@QUIZ@@*/[]
 /*@@JOURNAL@@*/
 /*@@REWARDS@@*/
-function update(){let bonus=missions.has(idx);$('score').textContent='★ '+got.size+'/33  ◆ '+seals.size+'/8';$('hint').textContent=star.visible&&starsQuiz.includes(idx)?'금빛 별에 다가가 일반 퀴즈를 풀어요':bonus?(star.visible?'파란 수정을 누르거나 가까이 가세요':'도장 획득 · 지도에서 다음 미션 찾기'):doors[idx]?floorGuide[idx]:idx>=79?(idx===81?(ground>.8?'무대 위! 마이크 앞에서 점프로 인사해 보세요':'무대 양옆 계단으로 올라가 보세요 · 나가기는 뒤쪽'):idx===79?'식탁 의자에 앉아 보세요 · 나가기는 뒤쪽':'창가 자리에 앉아 보세요 · 나가기는 뒤쪽'):idx===73||idx===74?'나가기 · 4층 학생 쉼터':(juniors.includes(idx)||seniors.includes(idx)||lower.includes(idx)||year2.includes(idx))?'나가기 · 교실 복도로 돌아가기':idx===3?'계단 · 2층 3학년 5~8반　노란 발판 · 1층 복도':idx===42?'↑ 반대편 문으로 나가면 3학년 5~8반':idx===41?'← 왼쪽 금빛 문 · 행정실 · 교장실':idx===2&&!star.visible?'오른쪽 금빛 문 · 산학협력실 →':idx===75?'민원 창구 뒤에서 직원분들이 일하고 있어요 · 나가기는 뒤쪽':idx===76?'교장실 · 소파 옆으로 걸어 둘러보세요 · 나가기는 뒤쪽':idx===77?'왼쪽은 조용한 독서 공간 · 나가기는 뒤쪽':idx===78?'보건의료행정실 · 상담 창구와 피부 관리 공간':idx>=42?'나가기 · 2층 복도로 돌아가기':idx===1?'← 행정실·교장실·도서관 가는 길　↑ 계단　간호과 →':[3,6,7,8].includes(idx)&&!star.visible?'뒤쪽 노란 발판으로 돌아가세요':!star.visible?('민트색 발판  ·  '+names[nextRoom(idx)]):bonus?'파란 수정을 누르거나 가까이 가세요':star.position.x>1?'오른쪽 별빛을 모으세요':star.position.x< -1?'왼쪽 별빛을 모으세요':'↑ 길게 눌러 별빛을 모으세요'}
+function update(){let bonus=missions.has(idx);$('score').textContent='★ '+got.size+'/33  ◆ '+seals.size+'/8';$('hint').textContent=star.visible&&starsQuiz.includes(idx)?'금빛 별에 다가가 일반 퀴즈를 풀어요':bonus?(star.visible?'파란 수정을 누르거나 가까이 가세요':'도장 획득 · 지도에서 다음 미션 찾기'):doors[idx]?floorGuide[idx]:idx>=79?(star.visible?(idx===81?'무대 위에 금빛 별빛이! 무대 앞 양옆 계단으로 올라가요':'편의점 안쪽 냉장고 앞에 금빛 별빛이 있어요'):idx===81?(ground>.8?'무대 위! 마이크 앞에서 점프로 인사해 보세요':'무대 양옆 계단으로 올라가 보세요 · 나가기는 뒤쪽'):idx===79?'식탁 의자에 앉아 보세요 · 나가기는 뒤쪽':'창가 자리에 앉아 보세요 · 나가기는 뒤쪽'):idx===73||idx===74?'나가기 · 4층 학생 쉼터':(juniors.includes(idx)||seniors.includes(idx)||lower.includes(idx)||year2.includes(idx))?'나가기 · 교실 복도로 돌아가기':idx===3?'계단 · 2층 3학년 5~8반　노란 발판 · 1층 복도':idx===42?'↑ 반대편 문으로 나가면 3학년 5~8반':idx===41?'← 왼쪽 금빛 문 · 행정실 · 교장실':idx===2&&!star.visible?'오른쪽 금빛 문 · 산학협력실 →':idx===75?'민원 창구 뒤에서 직원분들이 일하고 있어요 · 나가기는 뒤쪽':idx===76?'교장실 · 소파 옆으로 걸어 둘러보세요 · 나가기는 뒤쪽':idx===77?'왼쪽은 조용한 독서 공간 · 나가기는 뒤쪽':idx===78?'보건의료행정실 · 상담 창구와 피부 관리 공간':idx>=42?'나가기 · 2층 복도로 돌아가기':idx===1?'← 행정실·교장실·도서관 가는 길　↑ 계단　간호과 →':[3,6,7,8].includes(idx)&&!star.visible?'뒤쪽 노란 발판으로 돌아가세요':!star.visible?('민트색 발판  ·  '+names[nextRoom(idx)]):bonus?'파란 수정을 누르거나 가까이 가세요':star.position.x>1?'오른쪽 별빛을 모으세요':star.position.x< -1?'왼쪽 별빛을 모으세요':'↑ 길게 눌러 별빛을 모으세요'}
 const pad=$('pad'),cv=r.domElement,modal=$('modal')
 function clear(){keys={};jx=jz=0;drag=null;$('stick').style.transform=''}
 $('reset').onclick=()=>{yaw=0;tilt=idx?.28:.12}
@@ -701,7 +702,9 @@ cv.onpointerdown=e=>{tapAt=[e.clientX,e.clientY,e.pointerId];cv.setPointerCaptur
 cv.onpointermove=e=>{if(tapAt&&Math.hypot(e.clientX-tapAt[0],e.clientY-tapAt[1])>10)tapAt=null;if(drag){yaw-=(e.clientX-drag[0])*.007;tilt=Math.max(-.13,Math.min(.83,tilt+(e.clientY-drag[1])*.005));drag=[e.clientX,e.clientY]}}
 cv.onpointerup=e=>{
  const origin=tapAt;tapAt=null
- if(!origin||origin[2]!==e.pointerId||!entered||!star.visible||!missions.has(idx)||document.querySelector('dialog[open]')||!$('cover').hidden)return
+ if(!origin||origin[2]!==e.pointerId||!entered||document.querySelector('dialog[open]')||!$('cover').hidden)return
+ if(seatTap(e))return
+ if(!star.visible||!missions.has(idx))return
  const box=cv.getBoundingClientRect(),v=star.getWorldPosition(new T.Vector3()).project(cam)
  if(v.z< -1||v.z>1)return
  const dx=e.clientX-box.left-(v.x+1)*box.width/2,dy=e.clientY-box.top-(1-v.y)*box.height/2
@@ -747,7 +750,7 @@ sitTick()
 star.rotation.y=yaw+.82*Math.sin(now*.003);star.position.y=(idx?2.25:3.55)+.13*Math.sin(now*.004)
 const nearStar=Math.hypot(p.x-star.position.x,p.z-star.position.z)<1.18
 if(!nearStar)skippedRoom=-1
-if(star.visible&&nearStar&&skippedRoom!==idx){if(missions.has(idx)||starsQuiz.includes(idx)){ask();return}star.visible=false;got.add(idx);save();if(idx===32)bell();else sfx('star');update();finish()}
+if(star.visible&&nearStar&&skippedRoom!==idx){if(missions.has(idx)||starsQuiz.includes(idx)){ask();return}star.visible=false;got.add(starAt(idx));save();if(starAt(idx)===32)bell();else sfx('star');update();finish()}
 
 crowdTick(now,dt)
 if(p.z< -7.05&&flightAt(idx,p.x)){takeFlight(flightAt(idx,p.x));return}

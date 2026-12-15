@@ -39,7 +39,7 @@ html{color-scheme:only light;-webkit-text-size-adjust:100%}body{position:absolut
 @media(orientation:landscape){#cover #story.win{width:min(53vh,46vw)}#cover #story.win button{padding:8px;font-size:13px}}
 #coach{position:absolute;z-index:3;top:156px;right:8px;width:min(62vw,250px);padding:11px 13px 9px;border-radius:16px;background:linear-gradient(#fff3d2,#ffe3a6);color:#3a2808;border:2px solid #c8963a;box-shadow:0 6px 20px #0006;font:600 13px/1.45 system-ui,sans-serif;pointer-events:none;animation:coachIn .35s ease-out}#coach[hidden],#toast[hidden]{display:none}#coach small{color:#1c6b4c;font-size:11px;letter-spacing:0;margin:0}#coach p{margin:4px 0 6px;font-size:13px;line-height:1.45;word-break:keep-all}#coach p span{font-size:11px;color:#6b5330}#coach div{display:flex;gap:6px;justify-content:flex-end}#coach button{pointer-events:auto;padding:5px 11px;font-size:12px;border-radius:11px;background:#1d4d3c;color:#ffe9b6;border:1px solid #c8963a}#coach #coachSkip{background:transparent;color:#6b5330;border-color:#c8963a88}
 .coachGlow{animation:coachGlow 1.1s ease-in-out infinite;position:relative;z-index:2}@keyframes coachGlow{50%{box-shadow:0 0 0 4px #ffd46a,0 0 22px #ffcf55}}@keyframes coachIn{from{opacity:0;transform:translateY(-8px)}}
-#jump.seat{font-size:13px;background:linear-gradient(#7a4a1e,#4a2a10);color:#ffe9b6}
+#jump.seat{font-size:13px;background:linear-gradient(#7a4a1e,#4a2a10);color:#ffe9b6}#jump.near{animation:seatPulse 1.1s ease-in-out infinite}@keyframes seatPulse{50%{box-shadow:0 0 0 6px #ffcf6b66;transform:scale(1.06)}}
 #toast{position:absolute;z-index:3;left:50%;top:34%;transform:translateX(-50%);padding:9px 18px;border-radius:20px;background:#0b2f27e8;color:#ffe39b;border:1px solid #dcb864;font:700 15px system-ui,sans-serif;white-space:nowrap;pointer-events:none;animation:toastIn 1.5s ease-out forwards;text-shadow:0 0 10px #ffb92e88}#toast.big{font-size:16px;padding:12px 20px;background:linear-gradient(#245c40f0,#0b2f27f0);white-space:normal;width:max-content;max-width:88vw;text-align:center;animation-duration:2.6s}@keyframes toastIn{0%{opacity:0;transform:translate(-50%,10px) scale(.9)}12%{opacity:1;transform:translate(-50%,0) scale(1.04)}20%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
 </style>
 <style>
@@ -682,8 +682,9 @@ p.set(0,0,i?4:11);yaw=h=dy=0;tilt=i?.28:.12;hero.rotation.y=0;const crystal=miss
 star.geometry=crystal?gem:original
 star.material.color.set(crystal?0x49eaff:0xffba00)
 star.material.emissive.set(crystal?0x0052ad:0x995500)
-star.visible=crystal?!seals.has(i):i<33&&!got.has(i)
+const sk=starAt(i);star.visible=crystal?!seals.has(i):sk>=0&&!got.has(sk)
 star.position.set(i===72?-1.72:[1,4,10,11,12,14,15,19,25].includes(i)?(i===14?-2:i===25?1.5:2):i%2?.72:-.72,1.3,i?0:4)
+if(i===80)star.position.set(0,1.3,-6.4);if(i===81)star.position.set(2.2,2.2,-7.2)
 if(i===43||i===54||i===59){w=i===43?23:i===59?18:14;schoolHall(i);return}
 if(doors[i]){corridor(i);return}
 let stair=i===1||i===5,top=stair?2.4:0,frame=i===10?red:blue
@@ -1714,6 +1715,11 @@ const stampOrder=[75,77,42,49,55,71,72,35],stampSet=new Set(quiz.filter(q=>q.roo
 const stamps=stampOrder.filter(r=>stampSet.has(r))
 // 예전 저장(4·5층 도장)의 장소 번호를 새 장소로 옮긴다
 const stampMove={33:49,34:71,36:55,37:75,73:77,74:42}
+// 13차: 별빛 두 개를 별관으로 옮겼다(가온 창가 복도 16 → CU 편의점 80, 음악실 입구 31 → 2층 대강당 81). 저장에는 원래 번호(16·31)로 남는다
+const starMove={16:80,31:81},starRoom=k=>starMove[k]??k
+const starAt=i=>{for(const k in starMove)if(starMove[k]===i)return +k;return i<33&&!(i in starMove)?i:-1}
+// 루미·수첩·지도의 바로 이동(지름길)은 5번까지, 그 뒤에는 길 힌트만
+const WARP_MAX=5;let warps=0
 const missions=new Set(stamps)
 const visited=new Set(),seals=new Set(),picks={}
 let original=star.geometry,gem=new T.OctahedronGeometry(.62),skippedRoom=-1
@@ -1738,7 +1744,7 @@ function save(){
  if(!saveEnabled||!entered)return
  if(!doneAt&&!legacyDone&&complete())doneAt=fullTime()
  try{
-  const data={scriptPath,collection,answered:[...answered],loot,costume,endingSeen,stars:[...got],seals:[...seals],visited:[...visited],picks,stampDate,doneAt,room:idx,
+  const data={scriptPath,collection,answered:[...answered],loot,costume,endingSeen,stars:[...got],seals:[...seals],visited:[...visited],picks,stampDate,doneAt,warps,room:idx,
    choice,nick:$('nick').value,at:Date.now(),stairFrom,gaonOrigin}
   localStorage.setItem(key,JSON.stringify(data));canWrite=true
   saveTime=new Date(data.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})
@@ -1783,6 +1789,7 @@ function initSave(){
   for(const k of Array.isArray(d.answered)?d.answered:[])if(Number.isInteger(k)&&missions.has(quiz[k]?.room))answered.add(k)
   for(const [r,v] of Object.entries(d.picks&&typeof d.picks==='object'?d.picks:{})){const nr=stampMove[r]??+r;if(Number.isInteger(v)&&quiz[v]?.room===nr)picks[nr]=v}
   stampDate=typeof d.stampDate==='string'?d.stampDate.slice(0,30):''
+  warps=Math.max(0,Math.min(WARP_MAX,d.warps|0))
   doneAt=typeof d.doneAt==='string'?d.doneAt.slice(0,40):'';legacyDone=!doneAt&&complete()
   stairFrom=d.stairFrom===5?5:1;gaonOrigin=d.gaonOrigin===12?12:14
   choice.forEach((_,j)=>{const v=d.choice?.[j];if(Number.isInteger(v)&&v>=0&&v<sets[j].length-1)choice[j]=v})
@@ -1834,9 +1841,9 @@ function openBook(){
    dest.append(el)
   }
  }
- let next=[...Array(33).keys(),...stamps].find(k=>!solved(k))
- $('nextQuest').textContent=next===undefined?'모든 임무 완료 · 인증서 보기':'다음 목표　'+names[next]+' →'
- $('nextQuest').onclick=()=>{book.close();if(next===undefined)certificate();else travel(next)}
+ let next=[...Array(33).keys(),...stamps].find(k=>!solved(k));if(next!==undefined)next=starRoom(next)
+ $('nextQuest').textContent=next===undefined?'모든 임무 완료 · 인증서 보기':warps<WARP_MAX?'다음 목표　'+names[next]+' → (지름길 '+(WARP_MAX-warps)+'번 남음)':'다음 목표 힌트 · '+names[next]
+ $('nextQuest').onclick=()=>{if(next===undefined){book.close();certificate();return}if(warps<WARP_MAX){book.close();guidedGo(next)}else $('nextQuest').textContent='💡 '+wayHint(next)}
  $('getCert').hidden=seals.size!==8;$('seeStars').hidden=got.size!==33
  $('stampBoardBook').replaceChildren(stampBoard(),giftBox())
  $('forestEnd').hidden=!complete();book.showModal();book.scrollTop=0
@@ -1860,16 +1867,16 @@ function menu(){
   title.textContent=(n===6?'별관 (급식소 · CU · 대강당)':n?n+'층':'야외')+'　'+rooms.filter(k=>visited.has(k)).length+'/'+rooms.length
   list.append(title)
   for(const k of rooms){
-   const el=button((k===idx?'● ':visited.has(k)?'✓ ':'○ ')+names[k]+(k<33?(got.has(k)?' ★':starsQuiz.includes(k)?' ？':' ☆'):missions.has(k)?(seals.has(k)?' ◆':' ◇'):''),()=>travel(k))
+   const el=button((k===idx?'● ':visited.has(k)?'✓ ':'○ ')+names[k]+(starAt(k)>=0?(got.has(starAt(k))?' ★':starsQuiz.includes(k)?' ？':' ☆'):missions.has(k)?(seals.has(k)?' ◆':' ◇'):''),()=>travel(k))
    if(visited.has(k))el.classList.add('seen')
    if(idx===k)el.classList.add('current')
    list.append(el)
   }
  }
- $('quick').textContent=seals.size===8?'인증서 보기':'다음 파란 수정　'+seals.size+' / 8 →'
+ $('quick').textContent=seals.size===8?'인증서 보기':warps<WARP_MAX?'도장 여행 · 다음 파란 수정 '+seals.size+' / 8 → (지름길 '+(WARP_MAX-warps)+'번)':'다음 파란 수정 힌트 보기 · '+seals.size+' / 8'
  modal.showModal();modal.scrollTop=0
 }
-$('quick').onclick=()=>{const n=stamps.find(k=>!seals.has(k));modal.close();if(n)travel(n);else certificate()}
+$('quick').onclick=()=>{const n=stamps.find(k=>!seals.has(k));if(!n){modal.close();certificate();return}if(warps<WARP_MAX){modal.close();guidedGo(n)}else $('location').textContent='💡 '+wayHint(n)}
 $('menu').onclick=()=>menu();$('close').onclick=()=>modal.close()
 let lastMap=0
 function drawMap(canvas){
@@ -1918,6 +1925,12 @@ function drillList(){
  $('study').showModal()
 }
 $('endStudy').onclick=()=>{$('study').close();openBook()}
+function guidedGo(k){if(k===idx){toast('✨ 바로 이곳에 있어요! 주위를 둘러보세요',true);return true}if(warps>=WARP_MAX)return false;warps++;travel(k);save();toast('🍃 루미의 지름길　남은 횟수 '+(WARP_MAX-warps)+' / '+WARP_MAX,true);return true}
+function wayHint(k){
+ if(k>=79)return '별관 '+names[k]+' · 잔디광장 오른쪽 별관 건물'+(k===81?'의 바깥 계단으로 올라가요':'으로 걸어 들어가요')+(k===81?' (별빛은 무대 위!)':'')
+ const via=previous(k),f=floorOf(k)
+ return (names[k].startsWith(f+'층')?'':f+'층 ')+names[k]+(booths[k]?' · '+booths[k].name:'')+(via!==k&&names[via]?' · '+names[via]+'에서 들어가요':'')+' · 지도에서 층을 보고 계단으로 가 보세요'
+}
 
 const answered=new Set()
 const crystalTotal=quiz.filter(q=>missions.has(q.room)).length
@@ -2010,7 +2023,7 @@ function certificate(){
 }
 function finish(){if(got.size===33){clear();$('card').hidden=false;bell();$('story').className='win';$('headline').textContent='숲이 깨어났어요!';$('plot').innerHTML='✦ 별빛 33 / 33 ✦<br>모험가가 밝혀 준 길을 따라<br>서른세 번째 늘푸름제가 시작됩니다.';$('go').textContent=complete()&&!endingSeen?'북극성 엔딩 보기':seals.size===8?'인증서 보기':'축제 도장 모으기';$('cover').hidden=false;return}}
 
-function update(){let bonus=missions.has(idx);$('score').textContent='★ '+got.size+'/33  ◆ '+seals.size+'/8';$('hint').textContent=star.visible&&starsQuiz.includes(idx)?'금빛 별에 다가가 일반 퀴즈를 풀어요':bonus?(star.visible?'파란 수정을 누르거나 가까이 가세요':'도장 획득 · 지도에서 다음 미션 찾기'):doors[idx]?floorGuide[idx]:idx>=79?(idx===81?(ground>.8?'무대 위! 마이크 앞에서 점프로 인사해 보세요':'무대 양옆 계단으로 올라가 보세요 · 나가기는 뒤쪽'):idx===79?'식탁 의자에 앉아 보세요 · 나가기는 뒤쪽':'창가 자리에 앉아 보세요 · 나가기는 뒤쪽'):idx===73||idx===74?'나가기 · 4층 학생 쉼터':(juniors.includes(idx)||seniors.includes(idx)||lower.includes(idx)||year2.includes(idx))?'나가기 · 교실 복도로 돌아가기':idx===3?'계단 · 2층 3학년 5~8반　노란 발판 · 1층 복도':idx===42?'↑ 반대편 문으로 나가면 3학년 5~8반':idx===41?'← 왼쪽 금빛 문 · 행정실 · 교장실':idx===2&&!star.visible?'오른쪽 금빛 문 · 산학협력실 →':idx===75?'민원 창구 뒤에서 직원분들이 일하고 있어요 · 나가기는 뒤쪽':idx===76?'교장실 · 소파 옆으로 걸어 둘러보세요 · 나가기는 뒤쪽':idx===77?'왼쪽은 조용한 독서 공간 · 나가기는 뒤쪽':idx===78?'보건의료행정실 · 상담 창구와 피부 관리 공간':idx>=42?'나가기 · 2층 복도로 돌아가기':idx===1?'← 행정실·교장실·도서관 가는 길　↑ 계단　간호과 →':[3,6,7,8].includes(idx)&&!star.visible?'뒤쪽 노란 발판으로 돌아가세요':!star.visible?('민트색 발판  ·  '+names[nextRoom(idx)]):bonus?'파란 수정을 누르거나 가까이 가세요':star.position.x>1?'오른쪽 별빛을 모으세요':star.position.x< -1?'왼쪽 별빛을 모으세요':'↑ 길게 눌러 별빛을 모으세요'}
+function update(){let bonus=missions.has(idx);$('score').textContent='★ '+got.size+'/33  ◆ '+seals.size+'/8';$('hint').textContent=star.visible&&starsQuiz.includes(idx)?'금빛 별에 다가가 일반 퀴즈를 풀어요':bonus?(star.visible?'파란 수정을 누르거나 가까이 가세요':'도장 획득 · 지도에서 다음 미션 찾기'):doors[idx]?floorGuide[idx]:idx>=79?(star.visible?(idx===81?'무대 위에 금빛 별빛이! 무대 앞 양옆 계단으로 올라가요':'편의점 안쪽 냉장고 앞에 금빛 별빛이 있어요'):idx===81?(ground>.8?'무대 위! 마이크 앞에서 점프로 인사해 보세요':'무대 양옆 계단으로 올라가 보세요 · 나가기는 뒤쪽'):idx===79?'식탁 의자에 앉아 보세요 · 나가기는 뒤쪽':'창가 자리에 앉아 보세요 · 나가기는 뒤쪽'):idx===73||idx===74?'나가기 · 4층 학생 쉼터':(juniors.includes(idx)||seniors.includes(idx)||lower.includes(idx)||year2.includes(idx))?'나가기 · 교실 복도로 돌아가기':idx===3?'계단 · 2층 3학년 5~8반　노란 발판 · 1층 복도':idx===42?'↑ 반대편 문으로 나가면 3학년 5~8반':idx===41?'← 왼쪽 금빛 문 · 행정실 · 교장실':idx===2&&!star.visible?'오른쪽 금빛 문 · 산학협력실 →':idx===75?'민원 창구 뒤에서 직원분들이 일하고 있어요 · 나가기는 뒤쪽':idx===76?'교장실 · 소파 옆으로 걸어 둘러보세요 · 나가기는 뒤쪽':idx===77?'왼쪽은 조용한 독서 공간 · 나가기는 뒤쪽':idx===78?'보건의료행정실 · 상담 창구와 피부 관리 공간':idx>=42?'나가기 · 2층 복도로 돌아가기':idx===1?'← 행정실·교장실·도서관 가는 길　↑ 계단　간호과 →':[3,6,7,8].includes(idx)&&!star.visible?'뒤쪽 노란 발판으로 돌아가세요':!star.visible?('민트색 발판  ·  '+names[nextRoom(idx)]):bonus?'파란 수정을 누르거나 가까이 가세요':star.position.x>1?'오른쪽 별빛을 모으세요':star.position.x< -1?'왼쪽 별빛을 모으세요':'↑ 길게 눌러 별빛을 모으세요'}
 const pad=$('pad'),cv=r.domElement,modal=$('modal')
 function clear(){keys={};jx=jz=0;drag=null;$('stick').style.transform=''}
 $('reset').onclick=()=>{yaw=0;tilt=idx?.28:.12}
@@ -2023,7 +2036,9 @@ cv.onpointerdown=e=>{tapAt=[e.clientX,e.clientY,e.pointerId];cv.setPointerCaptur
 cv.onpointermove=e=>{if(tapAt&&Math.hypot(e.clientX-tapAt[0],e.clientY-tapAt[1])>10)tapAt=null;if(drag){yaw-=(e.clientX-drag[0])*.007;tilt=Math.max(-.13,Math.min(.83,tilt+(e.clientY-drag[1])*.005));drag=[e.clientX,e.clientY]}}
 cv.onpointerup=e=>{
  const origin=tapAt;tapAt=null
- if(!origin||origin[2]!==e.pointerId||!entered||!star.visible||!missions.has(idx)||document.querySelector('dialog[open]')||!$('cover').hidden)return
+ if(!origin||origin[2]!==e.pointerId||!entered||document.querySelector('dialog[open]')||!$('cover').hidden)return
+ if(seatTap(e))return
+ if(!star.visible||!missions.has(idx))return
  const box=cv.getBoundingClientRect(),v=star.getWorldPosition(new T.Vector3()).project(cam)
  if(v.z< -1||v.z>1)return
  const dx=e.clientX-box.left-(v.x+1)*box.width/2,dy=e.clientY-box.top-(1-v.y)*box.height/2
@@ -2069,7 +2084,7 @@ sitTick()
 star.rotation.y=yaw+.82*Math.sin(now*.003);star.position.y=(idx?2.25:3.55)+.13*Math.sin(now*.004)
 const nearStar=Math.hypot(p.x-star.position.x,p.z-star.position.z)<1.18
 if(!nearStar)skippedRoom=-1
-if(star.visible&&nearStar&&skippedRoom!==idx){if(missions.has(idx)||starsQuiz.includes(idx)){ask();return}star.visible=false;got.add(idx);save();if(idx===32)bell();else sfx('star');update();finish()}
+if(star.visible&&nearStar&&skippedRoom!==idx){if(missions.has(idx)||starsQuiz.includes(idx)){ask();return}star.visible=false;got.add(starAt(idx));save();if(starAt(idx)===32)bell();else sfx('star');update();finish()}
 
 crowdTick(now,dt)
 if(p.z< -7.05&&flightAt(idx,p.x)){takeFlight(flightAt(idx,p.x));return}
@@ -2527,7 +2542,7 @@ function meet(){
  let line=ready(here)?'쉿! 방금 모은 빛이 나무껍질 사이로 새어 나와. 문을 열어 볼까?':here>=0&&!got.has(idx)?'이곳의 금빛 별을 먼저 모아 줘. 그러면 숨은 문이 열릴 거야.':target<0?'세 상자를 모두 열었네! 오늘은 어떤 모습으로 사진을 남길까?':['책등마다 숲의 이야기가 잠든 1층으로 가 봐.','3층 가온에서 조용히 공부하는 곳을 찾아봐.','5층에서 직접 무언가를 만드는 공방을 찾아봐.'][target]
  fx_panel('friend','안녕, '+person()+'!',line+'\n'+(n?'별빛 '+(n-got.size)+'개를 더 모으면 ‘'+greens[rank()+1]+'’이 열려.':'모든 별빛이 숲으로 돌아왔어.'))
  if(ready(here))fx_action('숨은 문 열기　→',()=>treasure(here),'gold')
- else if(target>=0&&target!==here)fx_action('보물 단서 따라가기　→',()=>{shut();travel(portals[target])},'gold')
+ else if(target>=0&&target!==here)fx_action(warps<WARP_MAX?'보물 단서 따라가기 → (지름길 '+(WARP_MAX-warps)+'번 남음)':'💡 보물 단서 힌트 듣기',()=>{if(warps<WARP_MAX){shut();guidedGo(portals[target])}else{$('gladeCopy').textContent='💡 '+wayHint(portals[target])+'\n지름길은 다 썼어. 이제 직접 걸어가 보자! 그곳의 금빛 별을 모은 뒤 나를 불러 줘.';fx_glade.scrollTop=0}},'gold')
  if(complete())fx_action('북극성 엔딩 보기',finale,'gold')
  fx_action(storyLabel(),showScript,'wide')
  fx_action('숲은 어떻게 변해?',()=>{
@@ -2538,6 +2553,7 @@ function meet(){
  fx_action('의상실  '+gifts.filter((_,i)=>loot&(1<<i)).length+'/3',wardrobe)
  fx_action('친구 포토존',photoZone)
  fx_action('다음 별빛과 도장 찾기',()=>{shut();openBook()},'wide')
+ fx_action('💡 다음 목표 힌트',()=>{const n=[...Array(33).keys(),...stamps].find(k=>!solved(k));$('gladeCopy').textContent=n===undefined?'모든 빛을 모았어! 북극성 엔딩을 보러 가자.':'💡 '+wayHint(starRoom(n));fx_glade.scrollTop=0},'wide')
 }
 function treasure(i){
  if(i<0||!ready(i)||idx!==portals[i])return
@@ -2873,7 +2889,7 @@ const teacherRooms=new Set([79,75,77,78,3,6,7,8,11,13,19,21,25,26,27,28,30,32,34
 const gownRooms=new Set([6,7,8,11,45,78])
 function npcLines(kind,trait=0){
  const roomStar=star.visible,crystal=missions.has(idx),left=33-got.size
- const here=roomStar?(crystal?'파란 수정에 다가가면 문제가 나와. 힌트도 있으니 걱정 마!':'이 장소 어딘가에 금빛 별이 떠 있어. 찾아봐!'):idx<33&&got.has(idx)?'여기 별빛은 벌써 찾았구나! 다음 장소로 가 보자':crystal&&seals.has(idx)?'여기 수정 도장은 벌써 받았네! 멋지다':names[idx]+'도 천천히 둘러봐'
+ const here=roomStar?(crystal?'파란 수정에 다가가면 문제가 나와. 힌트도 있으니 걱정 마!':'이 장소 어딘가에 금빛 별이 떠 있어. 찾아봐!'):starAt(idx)>=0&&got.has(starAt(idx))?'여기 별빛은 벌써 찾았구나! 다음 장소로 가 보자':crystal&&seals.has(idx)?'여기 수정 도장은 벌써 받았네! 멋지다':names[idx]+'도 천천히 둘러봐'
  const progress=['별빛 '+got.size+'/33 · 도장 '+seals.size+'/8 모았네!',got.size===0?'첫 별빛을 찾으러 가 볼까?':left?'별빛이 '+left+'개 남았어. 힘내!':'별빛 33개 완성! 북극성이 환하게 빛나',seals.size===8?'수정 도장 8개를 다 모았구나! 대단해':'파란 수정 도장은 '+(8-seals.size)+'개 남았어']
  const place=(roomTalk.find(([ids])=>ids.includes(idx))||[0,[]])[1]
  if(kind==='student')return [names[idx]+'에 온 걸 환영해!',here,...progress,'오른쪽 아래 💾 저장을 누르면 나중에 이어서 할 수 있어',...npcTalk[npcTraits[trait%5]].filter(l=>onlineMode||!l.includes('함께하기')),...place]
@@ -3092,18 +3108,31 @@ setInterval(()=>{
 let seatSpots=[],sitAt=null,jumpLabel=''
 function seatSpot(x,z,y,rot){seatSpots.push([x,z,y,rot])}
 function nearSeat(){
- if(sitAt||h)return null;let best=null,bd=1.3
+ if(sitAt||h)return null;let best=null,bd=1.55
  for(const s of seatSpots){const d=Math.hypot(s[0]-p.x,s[1]-p.z);if(d>=bd)continue
   if(crowd.children.some(m=>m.userData.still&&Math.hypot(m.userData.x-s[0],m.userData.z-s[1])<.45))continue
   bd=d;best=s}
  return best}
+// 의자를 화면에서 직접 눌러도 앉는다(가까운 의자만)
+function seatTap(e){
+ if(!seatSpots.length||h)return false
+ const box=cv.getBoundingClientRect(),v=new T.Vector3();let best=null,bd=40
+ for(const s of seatSpots){if(Math.hypot(s[0]-p.x,s[1]-p.z)>4.2)continue
+  if(crowd.children.some(m=>m.userData.still&&Math.hypot(m.userData.x-s[0],m.userData.z-s[1])<.45))continue
+  v.set(s[0]*space,s[2],s[1]*space).project(cam);if(v.z<-1||v.z>1)continue
+  const d=Math.hypot(e.clientX-box.left-(v.x+1)*box.width/2,e.clientY-box.top-(1-v.y)*box.height/2);if(d<bd){bd=d;best=s}}
+ if(!best)return false
+ if(sitAt)standUp();sitDown(best);return true
+}
 function sitDown(s){sitAt=[...s,p.x,p.z];sfx('coach');keys={};jx=jz=0}
 function standUp(){if(!sitAt)return;p.x=sitAt[4];p.z=sitAt[5];sitAt=null;legs.forEach(v=>{v.position.y=.28;v.position.z=0})}
 function sitTick(){
  if(sitAt){p.x=sitAt[0];p.z=sitAt[1];p.y=sitAt[2]-.5;hero.rotation.y=sitAt[3];shadow.position.set(p.x*space,.055,p.z*space)
   legs.forEach((v,i)=>{v.rotation.x=Math.PI/2;v.position.y=.5;v.position.z=-.25;arms[i].rotation.x=-.45})}
  const want=sitAt?'일어서기':nearSeat()?'앉기':'점프'
- if(want!==jumpLabel){jumpLabel=want;const b=$('jump');b.textContent=want;b.classList.toggle('seat',want!=='점프')}
+ if(want!==jumpLabel){jumpLabel=want;const b=$('jump');b.textContent=want==='앉기'?'💺 앉기':want;b.classList.toggle('seat',want!=='점프');b.classList.toggle('near',want==='앉기')
+  if(want==='앉기'&&!$('hint').dataset.seat){$('hint').dataset.seat=$('hint').textContent;$('hint').textContent='💺 의자 근처예요! 앉기 버튼이나 의자를 눌러 앉아요'}
+  else if(want!=='앉기'&&$('hint').dataset.seat!==undefined){delete $('hint').dataset.seat;update()}}
 }
 
 // 7차: 1·2학년 반별 축제 부스 꾸미기. 부스 이름과 내용은 축제 안내 페이지의 '부스 탐험' 목록을 따른다.
@@ -3600,11 +3629,11 @@ function prologue(){
  const places=stamps.map(stampPlace)
  const slides=[
   ['🌌 프롤로그','늘푸른 숲을 비추던 <b>북극성</b>이 산산이 흩어졌어요. 학교 곳곳에 <b>금빛 별빛 33개</b>와 <b>파란 수정 8개</b>로 숨어 버렸죠.<br>제33회 한일 늘푸름제가 밝게 열리도록, 탐험가가 되어 빛을 다시 모아 주세요!'],
-  ['★ 별빛 33개 모으는 법','본관 33곳에 <b>금빛 별</b>이 떠 있어요. 별에 <b>가까이 걸어가면</b> 바로 모여요.<br>그중 8곳은 <b>일반 퀴즈</b>를 맞혀야 해요: 도서관, 기초간호실습실 Ⅰ, 요양지원실습실, 가온 스터디카페, PBL실, 방송스튜디오, 무한공방, 음악실.<br>지도의 ☆는 아직 못 찾은 별빛, ？는 퀴즈 별빛이에요.'],
-  ['◆ 수정 도장 8개 받는 법','파란 <b>수정</b>을 누르거나 가까이 가면 문제가 나와요. <b>1문제만 맞히면 도장 쾅!</b> 힌트와 <b>🔄 다른 문제로 바꾸기</b>도 있어요.<ul class="places">'+places.map(t=>'<li>'+t+'</li>').join('')+'</ul>지도의 <b>도장 여행 시작</b>을 누르면 다음 수정으로 바로 가요.'],
+  ['★ 별빛 33개 모으는 법','본관 33곳에 <b>금빛 별</b>이 떠 있어요. 별에 <b>가까이 걸어가면</b> 바로 모여요.<br>그중 8곳은 <b>일반 퀴즈</b>를 맞혀야 해요: 도서관, 기초간호실습실 Ⅰ, 요양지원실습실, 가온 스터디카페, PBL실, 방송스튜디오, 무한공방, 음악실.<br>별관의 <b>CU 편의점</b>과 <b>2층 대강당 무대 위</b>에도 별빛이 숨어 있어요!<br>지도의 ☆는 아직 못 찾은 별빛, ？는 퀴즈 별빛이에요.'],
+  ['◆ 수정 도장 8개 받는 법','파란 <b>수정</b>을 누르거나 가까이 가면 문제가 나와요. <b>1문제만 맞히면 도장 쾅!</b> 힌트와 <b>🔄 다른 문제로 바꾸기</b>도 있어요.<ul class="places">'+places.map(t=>'<li>'+t+'</li>').join('')+'</ul>지도의 <b>도장 여행</b>을 누르면 다음 수정으로 바로 가요(지름길).'],
   ['🌟 북극성 엔딩과 인증서','별빛 <b>33개</b> + 수정 도장 <b>8개</b>를 모두 모으면 <b>북극성 엔딩</b>이 열리고 <b>탐험가 인증서</b>를 받아요. 인증서에는 <b>완료 시각</b>이 찍혀요.<br>오른쪽 아래 <b>💾 저장</b>을 누르면 나중에 이어서 할 수 있어요.'],
   ['🎁 선착순 20명 간식 선물','<div class="gift">'+giftNote.replace('🎁 ','')+'</div>인증서 이미지를 저장해 두거나 인증서 화면을 열어 보여 주세요.'],
-  ['🧭 탐험 팁','방향키를 길게 눌러 걷고 화면을 끌어 둘러보세요. 지도에서 장소를 고르거나 계단으로 이동해요.<br>🌿 미니맵 아래 <b>루미</b>를 눌러 보물상자를 찾고 친구와 사진을 남겨요.<br>✦ 수첩의 <b>축제 기획단</b>에서 나만의 기획 카드를 만들어 보세요.']
+  ['🧭 탐험 팁','방향키를 길게 눌러 걷고 화면을 끌어 둘러보세요. 지도에서 장소를 고르거나 계단으로 이동해요.<br>🍃 루미·수첩·도장 여행의 <b>지름길(바로 이동)은 5번까지</b>예요. 그다음엔 길 힌트를 알려 줘요.<br>💺 의자 근처에서 <b>앉기</b> 버튼이나 의자를 누르면 앉을 수 있어요.<br>🌿 미니맵 아래 <b>루미</b>를 눌러 보물상자를 찾고 친구와 사진을 남겨요.<br>✦ 수첩의 <b>축제 기획단</b>에서 나만의 기획 카드를 만들어 보세요.']
  ]
  wrap.innerHTML='<div class="slides">'+slides.map(([t,b],k)=>'<div class="slide'+(k?'':' on')+'"><b>'+t+'</b><p>'+b+'</p></div>').join('')+'</div><div class="slideNav"><button type="button" data-prev>◀ 이전</button><span class="dots">'+slides.map((_,k)=>'<i'+(k?'':' class="on"')+'></i>').join('')+'</span><button type="button" data-next>다음 ▶</button></div>'
  let at=0;const show=k=>{at=Math.max(0,Math.min(slides.length-1,k));wrap.querySelectorAll('.slide').forEach((e,j)=>e.classList.toggle('on',j===at));wrap.querySelectorAll('.dots i').forEach((e,j)=>e.classList.toggle('on',j===at))

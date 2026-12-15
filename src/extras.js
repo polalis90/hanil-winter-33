@@ -104,16 +104,29 @@ setInterval(()=>{
 let seatSpots=[],sitAt=null,jumpLabel=''
 function seatSpot(x,z,y,rot){seatSpots.push([x,z,y,rot])}
 function nearSeat(){
- if(sitAt||h)return null;let best=null,bd=1.3
+ if(sitAt||h)return null;let best=null,bd=1.55
  for(const s of seatSpots){const d=Math.hypot(s[0]-p.x,s[1]-p.z);if(d>=bd)continue
   if(crowd.children.some(m=>m.userData.still&&Math.hypot(m.userData.x-s[0],m.userData.z-s[1])<.45))continue
   bd=d;best=s}
  return best}
+// 의자를 화면에서 직접 눌러도 앉는다(가까운 의자만)
+function seatTap(e){
+ if(!seatSpots.length||h)return false
+ const box=cv.getBoundingClientRect(),v=new T.Vector3();let best=null,bd=40
+ for(const s of seatSpots){if(Math.hypot(s[0]-p.x,s[1]-p.z)>4.2)continue
+  if(crowd.children.some(m=>m.userData.still&&Math.hypot(m.userData.x-s[0],m.userData.z-s[1])<.45))continue
+  v.set(s[0]*space,s[2],s[1]*space).project(cam);if(v.z<-1||v.z>1)continue
+  const d=Math.hypot(e.clientX-box.left-(v.x+1)*box.width/2,e.clientY-box.top-(1-v.y)*box.height/2);if(d<bd){bd=d;best=s}}
+ if(!best)return false
+ if(sitAt)standUp();sitDown(best);return true
+}
 function sitDown(s){sitAt=[...s,p.x,p.z];sfx('coach');keys={};jx=jz=0}
 function standUp(){if(!sitAt)return;p.x=sitAt[4];p.z=sitAt[5];sitAt=null;legs.forEach(v=>{v.position.y=.28;v.position.z=0})}
 function sitTick(){
  if(sitAt){p.x=sitAt[0];p.z=sitAt[1];p.y=sitAt[2]-.5;hero.rotation.y=sitAt[3];shadow.position.set(p.x*space,.055,p.z*space)
   legs.forEach((v,i)=>{v.rotation.x=Math.PI/2;v.position.y=.5;v.position.z=-.25;arms[i].rotation.x=-.45})}
  const want=sitAt?'일어서기':nearSeat()?'앉기':'점프'
- if(want!==jumpLabel){jumpLabel=want;const b=$('jump');b.textContent=want;b.classList.toggle('seat',want!=='점프')}
+ if(want!==jumpLabel){jumpLabel=want;const b=$('jump');b.textContent=want==='앉기'?'💺 앉기':want;b.classList.toggle('seat',want!=='점프');b.classList.toggle('near',want==='앉기')
+  if(want==='앉기'&&!$('hint').dataset.seat){$('hint').dataset.seat=$('hint').textContent;$('hint').textContent='💺 의자 근처예요! 앉기 버튼이나 의자를 눌러 앉아요'}
+  else if(want!=='앉기'&&$('hint').dataset.seat!==undefined){delete $('hint').dataset.seat;update()}}
 }

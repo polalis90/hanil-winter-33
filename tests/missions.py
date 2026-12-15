@@ -44,7 +44,7 @@ with sync_playwright() as q:
  }
  for(let id=0;id<33;id++){
   if(id===9){build(1);p.set(0,0,-7.4)}
-  else{build(id);p.set(star.position.x,0,star.position.z)}
+  else{build(starRoom(id));p.set(star.position.x,0,star.position.z)}
   frame(last+40)
   if(starsQuiz.includes(id)){
    check(task.open,'quiz '+id)
